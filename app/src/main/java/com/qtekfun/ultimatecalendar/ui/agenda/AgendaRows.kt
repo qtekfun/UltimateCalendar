@@ -36,9 +36,9 @@ import com.qtekfun.ultimatecalendar.domain.agenda.AgendaSlot
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.ui.components.CardPlace
 import com.qtekfun.ultimatecalendar.ui.components.EventCard
+import com.qtekfun.ultimatecalendar.ui.components.TodayShape
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenClock
-import com.qtekfun.ultimatecalendar.ui.components.todayShape
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
@@ -95,7 +95,7 @@ private fun DayColumn(date: LocalDate, isToday: Boolean, modifier: Modifier = Mo
         )
         Box(
             if (isToday) {
-                Modifier.requiredSize(side).background(scheme.primary, todayShape())
+                Modifier.requiredSize(side).background(scheme.primary, TodayShape)
             } else {
                 Modifier
             },

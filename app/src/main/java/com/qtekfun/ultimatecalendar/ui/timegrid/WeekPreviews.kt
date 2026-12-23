@@ -107,6 +107,7 @@ private fun HeldPreview() {
         Box(Modifier.size(width = 240.dp, height = 200.dp).padding(16.dp)) {
             TimedEventBlock(
                 block,
+                BlockRoom(72.dp, narrow = false),
                 previewZone,
                 {},
                 Modifier.size(200.dp, 96.dp).padding(top = 24.dp),
