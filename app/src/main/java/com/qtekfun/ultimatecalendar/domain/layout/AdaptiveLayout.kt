@@ -7,8 +7,11 @@ import com.qtekfun.ultimatecalendar.domain.navigation.CalendarView
 
 /** How the calendars list and the views are reached. */
 enum class NavigationStyle {
-    /** A drawer that slides over the content, opened from the header. */
-    MODAL_DRAWER,
+    /**
+     * A floating bar with the views at the bottom, and a drawer with the calendars and settings
+     * that slides over the content, opened from the header.
+     */
+    FLOATING_BAR,
 
     /**
      * A drawer next to the content that the header's menu button shows and hides; it starts
@@ -26,7 +29,7 @@ data class AdaptiveLayout(val widthClass: WidthClass) {
     private val expanded get() = widthClass == WidthClass.EXPANDED
 
     val navigation: NavigationStyle
-        get() = if (expanded) NavigationStyle.SIDE_DRAWER else NavigationStyle.MODAL_DRAWER
+        get() = if (expanded) NavigationStyle.SIDE_DRAWER else NavigationStyle.FLOATING_BAR
 
     /** The Agenda is a list with the selected event's detail beside it. */
     val agendaTwoPane: Boolean get() = expanded

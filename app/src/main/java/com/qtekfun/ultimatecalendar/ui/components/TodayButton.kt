@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +39,8 @@ private val NumberSize = 11.dp
 @Composable
 fun TodayButton(today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.cal_today_button, today.dayOfMonth)
-    IconButton(onClick = onClick, modifier = modifier) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
+    HeaderButton(onClick = onClick, modifier = modifier) {
+        val color = MaterialTheme.colorScheme.onSurface
         val shape = RoundedCornerShape(IconCorner)
         Box(
             Modifier

@@ -76,14 +76,19 @@ fun ShellDrawer(
 ) {
     val sheet = modifier.widthIn(max = Dimens.drawerMaxWidth)
     if (side) {
-        DismissibleDrawerSheet(sheet) { DrawerItems(state, actions, onClose) }
+        DismissibleDrawerSheet(sheet) { DrawerItems(state, actions, onClose, side) }
     } else {
-        ModalDrawerSheet(sheet) { DrawerItems(state, actions, onClose) }
+        ModalDrawerSheet(sheet) { DrawerItems(state, actions, onClose, side) }
     }
 }
 
 @Composable
-private fun DrawerItems(state: ShellUiState, actions: ShellActions, onClose: () -> Unit) {
+private fun DrawerItems(
+    state: ShellUiState,
+    actions: ShellActions,
+    onClose: () -> Unit,
+    side: Boolean
+) {
     val compact = currentAdaptiveLayout().widthClass == WidthClass.COMPACT
     LazyColumn {
         item {
@@ -95,7 +100,9 @@ private fun DrawerItems(state: ShellUiState, actions: ShellActions, onClose: () 
                     .semantics { heading() }
             )
         }
-        items(CalendarView.entries) { view ->
+        // A phone has the views in the floating bar; only "3 days", which hides behind a long press
+        // there, is also here.
+        items(if (side) CalendarView.entries else listOf(CalendarView.THREE_DAYS)) { view ->
             NavigationDrawerItem(
                 icon = { Icon(CalendarIcons.of(view), contentDescription = null) },
                 label = { Text(stringResource(view.label())) },

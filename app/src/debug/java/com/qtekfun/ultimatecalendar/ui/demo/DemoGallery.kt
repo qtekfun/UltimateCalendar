@@ -69,7 +69,7 @@ internal fun DemoGallery() {
                 onInvitations = {}
             )
         },
-        floatingActionButton = { CreateFab(expanded = true, onClick = {}) },
+        floatingActionButton = { CreateFab(onClick = {}) },
         snackbarHost = { CalendarSnackbarHost(snackbar) }
     ) { padding ->
         Column(

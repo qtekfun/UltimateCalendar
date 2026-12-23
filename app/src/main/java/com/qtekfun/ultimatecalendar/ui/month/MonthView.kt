@@ -3,6 +3,7 @@
 
 package com.qtekfun.ultimatecalendar.ui.month
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatecalendar.domain.month.MonthPages
 import com.qtekfun.ultimatecalendar.domain.navigation.CalendarView
+import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.components.moveTo
 import com.qtekfun.ultimatecalendar.ui.shell.ShellActions
 import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
@@ -55,7 +57,9 @@ fun MonthScreen(
             onCreateAt = { day -> actions.onCreateAt(viewModel.quickCreateAt(day)) }
         )
     }
-    MonthView(state, source, viewModel.zone(), callbacks, actions.onSelectDate, modifier)
+    // The weeks share the height there is: nothing scrolls, so nothing goes behind the bar.
+    val inset = modifier.padding(bottom = LocalFloatingBarSpace.current)
+    MonthView(state, source, viewModel.zone(), callbacks, actions.onSelectDate, inset)
 }
 
 /**

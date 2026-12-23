@@ -9,9 +9,11 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onFirst
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.ui.MainActivity
+import com.qtekfun.ultimatecalendar.ui.components.VIEW_BAR_TAG
 import java.util.Locale
 
 /**
@@ -51,10 +54,17 @@ class AppDriver(private val compose: ComposeTestRule, base: Context, locale: Loc
     }
 
     /**
-     * Switches the view with the drawer (the switcher of the top bar opens a popup the test
-     * cannot click reliably); [label] is the view's string.
+     * Switches the view with the floating bar of a phone, or with the drawer of a wide window (the
+     * switcher of the top bar opens a popup the test cannot click reliably); [label] is the view's
+     * string.
      */
     fun switchTo(label: Int) {
+        val tab = hasText(l10n.getString(label)) and hasAnyAncestor(hasTestTag(VIEW_BAR_TAG))
+        if (has(tab)) {
+            compose.onNode(tab).performClick()
+            compose.waitForIdle()
+            return
+        }
         val menu = hasContentDescription(l10n.getString(R.string.shell_open_drawer))
         if (has(menu)) {
             compose.onNode(menu).performClick()

@@ -55,6 +55,10 @@ object Dimens {
     /** The dialog that holds search or the invitations tray on wide windows. */
     val dialogMaxWidth = 640.dp
 
+    /** Height of the floating bar with the views, and side of the Create button beside it. */
+    val viewBar = 64.dp
+    val viewBarMaxWidth = 440.dp
+
     val illustration = 168.dp
     val drawerMaxWidth = 320.dp
 }

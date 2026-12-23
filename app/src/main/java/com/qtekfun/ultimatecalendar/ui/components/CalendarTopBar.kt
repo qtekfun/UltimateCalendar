@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -20,14 +21,16 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.navigation.CalendarView
 import com.qtekfun.ultimatecalendar.ui.shell.label
@@ -56,11 +60,25 @@ import java.time.LocalDate
 private const val MAX_BADGE = 99
 private const val FLIPPED = 180f
 
+/** Brings the badge from the corner of the 48 dp target to the edge of the round button. */
+private val BadgeInset = 4.dp
+
+/** How the header adapts to the window: on a phone the views are in the floating bar. */
+@Immutable
+data class TopBarLayout(
+    /** Wide windows: the menu button at the start, beside its side drawer. */
+    val menuAtStart: Boolean = false,
+    /** Wide windows have no floating bar: the view menu goes here. */
+    val showViews: Boolean = false,
+    /** Whether "Today" is offered: a phone hides it while today is on screen. */
+    val showToday: Boolean = true
+)
+
 /**
- * The header of the calendar: menu, "October 2026 v" (opens the date picker; the arrow flips
- * while [pickerOpen]), an optional [subtitle] such as the week number, the view switcher, the
- * Today button with today's number, the Refresh button (when [onRefresh] is given: a narrow
- * bar has no room for it), search and the invitations tray with its count.
+ * The header of the calendar: a large "October" (opens the date picker; the arrow flips while
+ * [pickerOpen]) that a screen reader hears as [fullTitle], an optional [subtitle] such as the week
+ * number, the Today button with today's number, the Refresh button (when [onRefresh] is given: a
+ * narrow bar has no room for it), search, the invitations tray with its count and the menu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,14 +95,15 @@ fun CalendarTopBar(
     onSearch: () -> Unit,
     onInvitations: () -> Unit,
     modifier: Modifier = Modifier,
+    fullTitle: String = title,
     subtitle: String? = null,
     pickerOpen: Boolean = false,
-    showMenu: Boolean = true,
+    layout: TopBarLayout = TopBarLayout(),
     menuOpen: Boolean = false,
     onRefresh: (() -> Unit)? = null,
     refreshing: Boolean = false
 ) {
-    val pickDescription = stringResource(R.string.shell_pick_date, title)
+    val pickDescription = stringResource(R.string.shell_pick_date, fullTitle)
     val arrow by animateFloatAsState(
         if (pickerOpen) FLIPPED else 0f,
         tween(Motion.SHORT_MS),
@@ -93,29 +112,49 @@ fun CalendarTopBar(
     TopAppBar(
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors(MaterialTheme.colorScheme.surface),
-        navigationIcon = {
-            if (showMenu) {
-                // On a wide window the same button also hides the side drawer.
-                val menu = if (menuOpen) R.string.shell_close_drawer else R.string.shell_open_drawer
-                IconButton(onClick = onOpenDrawer) {
-                    Icon(Icons.Filled.Menu, contentDescription = stringResource(menu))
-                }
-            }
-        },
+        navigationIcon = { if (layout.menuAtStart) MenuButton(menuOpen, onOpenDrawer) },
         title = { TitleButton(title, subtitle, pickDescription, arrow, onTitleClick) },
         actions = {
-            ViewSwitcher(view, onSelectView)
-            TodayButton(today, onToday)
+            if (layout.showViews) ViewSwitcher(view, onSelectView)
+            if (layout.showToday) TodayButton(today, onToday)
             if (onRefresh != null) RefreshButton(refreshing, onRefresh)
-            IconButton(onClick = onSearch) {
+            HeaderButton(onSearch) {
                 Icon(
                     Icons.Filled.Search,
                     contentDescription = stringResource(R.string.shell_search)
                 )
             }
             InvitationsTray(pendingInvitations, onInvitations)
+            if (!layout.menuAtStart) MenuButton(menuOpen, onOpenDrawer)
         }
     )
+}
+
+/** A round button of the header, on a soft tone of the surface. */
+@Composable
+internal fun HeaderButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        content = content
+    )
+}
+
+/** Opens the drawer; on a wide window it also hides the side one ([open]). */
+@Composable
+private fun MenuButton(open: Boolean, onClick: () -> Unit) {
+    val label = if (open) R.string.shell_close_drawer else R.string.shell_open_drawer
+    HeaderButton(onClick) {
+        Icon(Icons.Filled.Menu, contentDescription = stringResource(label))
+    }
 }
 
 /** The glyph of the current view; opens a menu with every view, the current one ticked. */
@@ -128,7 +167,7 @@ fun ViewSwitcher(
     var open by remember { mutableStateOf(false) }
     val name = stringResource(view.label())
     Column(modifier) {
-        IconButton(onClick = { open = true }) {
+        HeaderButton(onClick = { open = true }) {
             Icon(
                 CalendarIcons.of(view),
                 contentDescription = stringResource(R.string.shell_switch_view, name)
@@ -160,18 +199,17 @@ private fun InvitationsTray(count: Int, onClick: () -> Unit) {
     } else {
         stringResource(R.string.shell_invitations)
     }
-    IconButton(onClick = onClick) {
-        BadgedBox(
-            badge = {
-                if (count > 0) {
-                    Badge(Modifier.clearAndSetSemantics {}) {
-                        Text(if (count > MAX_BADGE) "$MAX_BADGE+" else count.toString())
-                    }
-                }
+    // The badge goes around the button: inside, its round shape would clip it.
+    BadgedBox(
+        badge = {
+            if (count > 0) {
+                Badge(
+                    Modifier.offset(x = -BadgeInset, y = BadgeInset).clearAndSetSemantics {}
+                ) { Text(if (count > MAX_BADGE) "$MAX_BADGE+" else count.toString()) }
             }
-        ) {
-            Icon(Icons.Filled.Email, contentDescription = description)
         }
+    ) {
+        HeaderButton(onClick) { Icon(Icons.Filled.Email, contentDescription = description) }
     }
 }
 
@@ -181,7 +219,8 @@ internal fun CalendarTopBarPreview() {
     PreviewSurface {
         Column {
             CalendarTopBar(
-                title = "October 2026",
+                title = "October",
+                fullTitle = "October 2026",
                 today = PreviewToday,
                 view = CalendarView.WEEK,
                 pendingInvitations = 3,
@@ -214,7 +253,7 @@ private fun TitleButton(
             .semantics(mergeDescendants = true) { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The bar is one 64 dp row shared with up to five 48 dp buttons, so the title stops growing
+        // The bar is one 64 dp row shared with up to six 48 dp buttons, so the title stops growing
         // at 130 %; the screen reader still says all of it and the period is repeated in the view.
         val density = LocalDensity.current
         val capped = remember(density) {

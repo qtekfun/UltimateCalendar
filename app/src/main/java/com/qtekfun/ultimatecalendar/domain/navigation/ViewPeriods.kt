@@ -42,6 +42,23 @@ object ViewPeriods {
         }
 
     /**
+     * Whether [today] is in front of the user when the view is anchored on [date]. The agenda is a
+     * list from [date] on, so there it is only so on the day itself.
+     */
+    fun shows(
+        view: CalendarView,
+        date: LocalDate,
+        today: LocalDate,
+        firstDayOfWeek: DayOfWeek
+    ): Boolean = if (view ==
+        CalendarView.AGENDA
+    ) {
+        date == today
+    } else {
+        today in range(view, date, firstDayOfWeek)
+    }
+
+    /**
      * The anchor date after moving [periods] periods (negative goes back): a day, three days, a
      * week or a month. Months clamp to the shorter month (31 Jan + 1 month = 28 or 29 Feb).
      */

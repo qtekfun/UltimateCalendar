@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DismissibleNavigationDrawer
@@ -36,7 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -47,7 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.layout.NavigationStyle
-import com.qtekfun.ultimatecalendar.domain.layout.WidthClass
 import com.qtekfun.ultimatecalendar.domain.navigation.CalendarView
 import com.qtekfun.ultimatecalendar.domain.navigation.ViewPeriods
 import com.qtekfun.ultimatecalendar.ui.adaptive.currentAdaptiveLayout
@@ -57,9 +59,10 @@ import com.qtekfun.ultimatecalendar.ui.components.AnimatedPeriod
 import com.qtekfun.ultimatecalendar.ui.components.CalendarSnackbarHost
 import com.qtekfun.ultimatecalendar.ui.components.CreateFab
 import com.qtekfun.ultimatecalendar.ui.components.LocalCalendarNames
+import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.components.LocalSnackbarHost
 import com.qtekfun.ultimatecalendar.ui.components.PeriodKey
-import com.qtekfun.ultimatecalendar.ui.components.rememberFabScrollState
+import com.qtekfun.ultimatecalendar.ui.components.ViewBar
 import com.qtekfun.ultimatecalendar.ui.month.MonthScreen
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
@@ -115,8 +118,6 @@ fun ShellScreen(
  * The shell around a view. [content] draws the period it is given (the view and the day it is
  * anchored on) and respects the padding (top bar, navigation bar); the shell animates between
  * periods, so during a transition [content] is shown twice, for the old and the new period.
- * Views that scroll should be nested-scroll children of the body so the Create button can
- * collapse: any `LazyColumn` or `verticalScroll` is.
  */
 @Composable
 fun ShellContent(
@@ -130,7 +131,9 @@ fun ShellContent(
         // While a view fades into another both are drawn: each gets its own view in the state, or
         // a week grid told it is the agenda would fail (it only pages whole days).
         val shown = if (period.view == state.view) state else state.copy(view = period.view)
-        ShellView(period.view, shown, actions, detailPane, Modifier.fillMaxSize().padding(padding))
+        FloatingBarContent(padding) {
+            ShellView(period.view, shown, actions, detailPane, it)
+        }
     }
 ) {
     val initial = if (startWithDrawerOpen) DrawerValue.Open else DrawerValue.Closed
@@ -196,6 +199,24 @@ fun ShellContent(
     }
 }
 
+/**
+ * Lays [content] out edge to edge at the bottom: it draws behind the floating bar and the system's
+ * own, and leaves that room after its last row ([LocalFloatingBarSpace]).
+ */
+@Composable
+private fun FloatingBarContent(padding: PaddingValues, content: @Composable (Modifier) -> Unit) {
+    val direction = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalFloatingBarSpace provides padding.calculateBottomPadding()) {
+        content(
+            Modifier.fillMaxSize().padding(
+                start = padding.calculateStartPadding(direction),
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(direction)
+            )
+        )
+    }
+}
+
 /** The drawer of wide windows, beside the view; only the menu button moves it. */
 @Composable
 private fun SideDrawer(
@@ -221,8 +242,7 @@ private fun ShellScaffold(
     content: @Composable (PeriodKey, PaddingValues) -> Unit
 ) {
     val layout = currentAdaptiveLayout()
-    val fab = rememberFabScrollState()
-    val wide = layout.widthClass != WidthClass.COMPACT
+    val floatingBar = layout.navigation == NavigationStyle.FLOATING_BAR
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
@@ -242,12 +262,20 @@ private fun ShellScaffold(
                 }
             }
         },
+        bottomBar = {
+            if (floatingBar) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding(), Alignment.Center) {
+                    ViewBar(state.view, actions.onSelectView, actions.onNewEvent)
+                }
+            }
+        },
         floatingActionButton = {
-            CreateFab(expanded = fab.expanded || wide, onClick = actions.onNewEvent)
+            // Beside the views in the floating bar, when there is one.
+            if (!floatingBar) CreateFab(onClick = actions.onNewEvent)
         },
         snackbarHost = { CalendarSnackbarHost(snackbarHost) }
     ) { padding ->
-        Box(Modifier.fillMaxSize().nestedScroll(fab.connection), Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
             val anchor = if (state.view in PAGED_VIEWS) LocalDate.ofEpochDay(0) else state.date
             AnimatedPeriod(
                 PeriodKey(state.view, anchor),
