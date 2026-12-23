@@ -11,12 +11,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -41,6 +41,7 @@ import com.qtekfun.ultimatecalendar.domain.firstrun.SetupStatus
 import com.qtekfun.ultimatecalendar.domain.firstrun.SetupStep
 import com.qtekfun.ultimatecalendar.ui.adaptive.ReadingPane
 import com.qtekfun.ultimatecalendar.ui.settings.RestoreBackupButton
+import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 
 /**
  * The first-run wizard and the reliability steps (RF-01, RF-08): each step says why it is asked
@@ -64,8 +65,7 @@ fun ReliabilityWizardScreen(
             ) {
                 Text(
                     stringResource(R.string.wizard_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
@@ -83,7 +83,10 @@ fun ReliabilityWizardScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 RestoreBackupButton()
-                Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.answerButton)
+                ) {
                     Text(stringResource(R.string.wizard_done))
                 }
             }
@@ -205,13 +208,8 @@ internal fun WizardCard(
     hint: Int? = null,
     secondary: Action? = null
 ) {
-    StepSurface {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() }
-        )
+    StepSurface(done == true) {
+        StepTitle(title, done == true)
         Text(
             stringResource(why),
             style = MaterialTheme.typography.bodyMedium,
@@ -224,17 +222,11 @@ internal fun WizardCard(
                 color = MaterialTheme.colorScheme.error
             )
         }
-        if (done == true) {
-            Text(
-                stringResource(R.string.wizard_allowed),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-        } else if (action != null) {
+        if (done != true && action != null) {
             Button(onClick = action.onClick) { Text(stringResource(action.label)) }
         }
         if (done != true && secondary != null) {
-            OutlinedButton(onClick = secondary.onClick) { Text(stringResource(secondary.label)) }
+            FilledTonalButton(onClick = secondary.onClick) { Text(stringResource(secondary.label)) }
         }
     }
 }

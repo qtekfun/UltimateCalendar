@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,10 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,9 +41,6 @@ import com.qtekfun.ultimatecalendar.ui.theme.calendarType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * The day-of-month number in a circle, or a scalloped shape for today. With [onClick] the whole
@@ -85,6 +85,10 @@ fun DayBadge(
     } else {
         Modifier
     }
+    val shape = when (state) {
+        DayBadgeState.TODAY -> Modifier.todayBadge(fill)
+        else -> Modifier.background(fill, CircleShape)
+    }
     Box(
         modifier
             .then(clickable)
@@ -99,11 +103,7 @@ fun DayBadge(
         Box(
             Modifier
                 .size(rememberDayBadgeSize())
-                // Painted, not clipped: a clip to this outline leaves jagged edges.
-                .background(
-                    fill,
-                    if (state == DayBadgeState.TODAY) TodayShape else CircleShape
-                ),
+                .then(shape),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -115,22 +115,16 @@ fun DayBadge(
     }
 }
 
-/** Today stands out by its outline too, not only by its color: a circle with soft waves. */
-internal val TodayShape: Shape = GenericShape { size, _ ->
-    val radius = size.minDimension / 2
-    for (step in 0 until WAVE_STEPS) {
-        val angle = 2 * PI * step / WAVE_STEPS
-        val reach = radius * (1 - WAVE_DEPTH * (1 - cos(angle * WAVES)))
-        val x = (size.width / 2 + reach * sin(angle)).toFloat()
-        val y = (size.height / 2 - reach * cos(angle)).toFloat()
-        if (step == 0) moveTo(x, y) else lineTo(x, y)
-    }
-    close()
-}
-
-private const val WAVES = 9
-private const val WAVE_DEPTH = 0.045
-private const val WAVE_STEPS = 360
+/**
+ * Today stands out by its outline too, not only by its color: a circle with soft waves. A drawing
+ * and not a Shape, because some phones draw the outline of a Shape with jagged edges.
+ */
+@Composable
+internal fun Modifier.todayBadge(color: Color): Modifier = paint(
+    painterResource(R.drawable.today_badge),
+    contentScale = ContentScale.FillBounds,
+    colorFilter = ColorFilter.tint(color)
+)
 
 private const val DIMMED_ALPHA = 0.8f
 

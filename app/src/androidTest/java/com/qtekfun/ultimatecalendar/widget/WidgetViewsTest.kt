@@ -4,6 +4,7 @@
 package com.qtekfun.ultimatecalendar.widget
 
 import android.content.Context
+import android.graphics.Paint
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -27,6 +28,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +39,10 @@ import org.junit.Test
  * they should. Nothing is read from the calendars of the device, and no widget is placed.
  */
 class WidgetViewsTest {
+    private companion object {
+        const val WIDGET_PX = 1000
+    }
+
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val zone = ZoneId.of("Europe/Madrid")
     private val today = LocalDate.parse("2026-10-06")
@@ -90,6 +96,16 @@ class WidgetViewsTest {
             assertTrue(texts.contains("6"))
             assertTrue(texts.any { it.startsWith("+") })
             assertNotNull(view.findViewById<View>(R.id.cell_0_0))
+
+            // The shape behind today's number (Tuesday 6, second week) is as large as the number.
+            val exactly = View.MeasureSpec.makeMeasureSpec(WIDGET_PX, View.MeasureSpec.EXACTLY)
+            view.measure(exactly, exactly)
+            val number = view.findViewById<View>(R.id.cell_1_1_day)
+            val badge = view.findViewById<View>(R.id.cell_1_1_today)
+            assertEquals(View.VISIBLE, badge.visibility)
+            assertTrue(number.measuredWidth > 1)
+            assertEquals(number.measuredWidth, badge.measuredWidth)
+            assertEquals(number.measuredHeight, badge.measuredHeight)
         }
     }
 
@@ -139,8 +155,7 @@ class WidgetViewsTest {
 
         assertTrue(event.texts().contains("Standup"))
         assertTrue(event.texts().any { it.contains("Room 4") })
-        assertEquals(View.VISIBLE, event.findViewById<View>(R.id.event_marker_pending).visibility)
-        assertEquals(View.GONE, event.findViewById<View>(R.id.event_marker).visibility)
+        assertEquals(View.VISIBLE, event.findViewById<View>(R.id.event_outline).visibility)
         assertTrue(
             event.findViewById<View>(
                 R.id.event_root
@@ -148,6 +163,39 @@ class WidgetViewsTest {
         )
         assertTrue(day.texts().single().contains("6"))
         assertEquals(listOf("Nothing"), message.texts())
+    }
+
+    @Test
+    fun onlyAnUnansweredOrMaybeEventHasABorderAndADeclinedOneIsStruckThrough() {
+        fun row(status: AttendeeStatus?): View {
+            val slot = AgendaSlot.Span(
+                Instant.parse("2026-10-06T14:00:00Z"),
+                Instant.parse("2026-10-06T15:00:00Z")
+            )
+            val entry = AgendaEntry(instance("Standup", status), slot, 0xFF2E7D32.toInt(), null)
+            return apply(
+                AgendaWidgetViews.event(context, AgendaWidgetRow.Event(entry), light, formats)
+            )
+        }
+
+        fun struck(view: View) = view.findViewById<TextView>(R.id.event_title).paintFlags and
+            Paint.STRIKE_THRU_TEXT_FLAG != 0
+
+        fun visible(view: View, id: Int) = view.findViewById<View>(id).visibility == View.VISIBLE
+
+        assertEquals(
+            listOf(false, false, true, true, false),
+            listOf(
+                null,
+                AttendeeStatus.ACCEPTED,
+                AttendeeStatus.TENTATIVE,
+                AttendeeStatus.NEEDS_ACTION,
+                AttendeeStatus.DECLINED
+            ).map { visible(row(it), R.id.event_outline) }
+        )
+        assertTrue(struck(row(AttendeeStatus.DECLINED)))
+        assertFalse(visible(row(AttendeeStatus.DECLINED), R.id.event_fill))
+        assertFalse(struck(row(null)))
     }
 
     @Test

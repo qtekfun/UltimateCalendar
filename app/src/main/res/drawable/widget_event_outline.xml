@@ -3,13 +3,11 @@
   SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<!-- The same dot, outlined: an invitation that is not answered yet. The code tints it. -->
+<!-- The border of that card: an invitation not answered yet, or a "maybe". The code tints it. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
+    android:shape="rectangle">
     <stroke
         android:width="2dp"
         android:color="#FFFFFFFF" />
-    <size
-        android:width="12dp"
-        android:height="12dp" />
+    <corners android:radius="16dp" />
 </shape>
