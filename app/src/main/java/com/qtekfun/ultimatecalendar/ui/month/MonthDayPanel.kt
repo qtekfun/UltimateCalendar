@@ -1,0 +1,130 @@
+// SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.qtekfun.ultimatecalendar.ui.month
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.qtekfun.ultimatecalendar.R
+import com.qtekfun.ultimatecalendar.domain.model.EventInstance
+import com.qtekfun.ultimatecalendar.domain.month.MonthBar
+import com.qtekfun.ultimatecalendar.ui.components.CardPlace
+import com.qtekfun.ultimatecalendar.ui.components.EventCard
+import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
+import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
+import com.qtekfun.ultimatecalendar.ui.components.spokenTimeOf
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
+import com.qtekfun.ultimatecalendar.ui.theme.Dimens
+import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
+import com.qtekfun.ultimatecalendar.ui.theme.Spacing
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** The events of the chosen day under the month: a tap opens one, "Open day" goes to its Day. */
+@Composable
+internal fun MonthDayPanel(
+    day: DaySheet,
+    zone: ZoneId,
+    callbacks: MonthCallbacks,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = CalendarShapes.sheet,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column {
+            PanelHeader(day.date, onOpen = { callbacks.onOpenDay(day.date) })
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = Spacing.l,
+                    end = Spacing.l,
+                    bottom = LocalFloatingBarSpace.current
+                ),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                if (day.bars.isEmpty()) item { NothingPlanned() }
+                itemsIndexed(day.bars) { index, bar ->
+                    val place = CardPlace.of(index, day.bars.size)
+                    PanelEvent(bar, place, zone, callbacks.onOpenEvent)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelHeader(date: LocalDate, onOpen: () -> Unit) {
+    val locale = LocalLocale.current.platformLocale
+    Row(
+        Modifier.fillMaxWidth().padding(start = Spacing.xl, end = Spacing.s, top = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            date.format(DateTimeFormatter.ofPattern("EEEE d", locale))
+                .replaceFirstChar { it.titlecase(locale) },
+            Modifier.weight(1f).semantics {
+                heading()
+                // Says which day the list is about after choosing one above.
+                liveRegion = LiveRegionMode.Polite
+            },
+            style = MaterialTheme.typography.titleMedium
+        )
+        TextButton(onOpen, Modifier.heightIn(min = Dimens.minTouch)) {
+            Text(stringResource(R.string.month_day_sheet_open))
+        }
+    }
+}
+
+@Composable
+private fun NothingPlanned() {
+    Text(
+        stringResource(R.string.month_nothing),
+        Modifier.padding(horizontal = Spacing.s),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun PanelEvent(
+    bar: MonthBar,
+    place: CardPlace,
+    zone: ZoneId,
+    onOpen: (EventInstance) -> Unit
+) {
+    val event = bar.instance
+    val location = event.location?.takeIf { it.isNotBlank() }
+    EventCard(
+        title = event.displayTitle(),
+        detail = listOfNotNull(timeDetail(event, zone), location).joinToString(" · "),
+        color = bar.argb(),
+        spoken = eventSpeech(event, spokenTimeOf(event.time, zone)),
+        place = place,
+        onClick = { onOpen(event) },
+        display = EventDisplay.of(event.selfStatus)
+    )
+}

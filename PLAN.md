@@ -122,7 +122,7 @@ Rules: one task at a time, on its `feat/<tarea>` branch, with `./gradlew check` 
 Material 3 Expressive, the design language of the Pixel apps, with no Google service, no new permission and no network. The author approved the mock-ups (Agenda, Month, Day and detail, light and dark). One PR per task; each keeps AA contrast, TalkBack and the font at 200 %.
 - [x] **T43 Look**: tinted surfaces instead of near-black, event colors as soft tones, rounder shapes, own typeface, spring motion, scalloped "today".
 - [x] **T44 Navigation**: floating bar with the views and "+" on phones; large title in the header; the drawer keeps calendars and settings.
-- [ ] **T45 Agenda and Month**: events of a day as one group of cards; month without lines and the chosen day below.
+- [x] **T45 Agenda and Month**: events of a day as one group of cards; month without lines and the chosen day below.
 - [ ] **T46 Day and Week**: softer grid, week strip, clearer current time.
 - [ ] **T47 Detail, invitations and editor**: header in the event's color, facts in cards, large answer buttons.
 - [ ] **T48 Settings, wizard, tablet and widgets**, and new store screenshots.

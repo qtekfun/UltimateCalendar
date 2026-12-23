@@ -5,6 +5,7 @@ package com.qtekfun.ultimatecalendar.domain.month
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -31,5 +32,13 @@ class MonthDensityTest {
         assertTrue(MonthDensity.isCompact(0))
         assertTrue(MonthDensity.isCompact(1))
         assertFalse(MonthDensity.isCompact(2))
+    }
+
+    @Test
+    fun `the panel takes a third of a tall view and gives way when there is no room`() {
+        assertEquals(238f, MonthDensity.panelHeight(700f, 1f)!!, 0.01f)
+        assertNull(MonthDensity.panelHeight(559f, 1f))
+        // The same phone at a larger font: the month needs the height for itself.
+        assertNull(MonthDensity.panelHeight(700f, 1.3f))
     }
 }

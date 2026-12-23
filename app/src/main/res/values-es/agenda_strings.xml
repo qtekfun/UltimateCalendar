@@ -4,6 +4,9 @@
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
+    <string name="agenda_span">%1$s – %2$s</string>
+    <string name="agenda_cue_now">Ahora</string>
+    <string name="agenda_cue_soon">En %1$d min</string>
     <string name="agenda_until">Hasta %1$s</string>
     <string name="agenda_open_event">Abrir evento</string>
     <string name="agenda_failed_title">No se pudieron leer los eventos</string>

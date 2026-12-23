@@ -20,6 +20,8 @@
     </plurals>
     <string name="month_day_no_events">%1$s, sin eventos</string>
     <string name="month_open_day">Abrir el día</string>
+    <string name="month_show_day">Ver sus eventos</string>
+    <string name="month_nothing">Nada previsto</string>
     <string name="month_create_here">Crear un evento este día</string>
     <string name="month_open_event">Evento</string>
     <string name="month_day_sheet_open">Abrir día</string>

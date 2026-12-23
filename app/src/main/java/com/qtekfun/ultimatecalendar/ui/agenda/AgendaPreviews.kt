@@ -35,6 +35,9 @@ private const val BLUE = 0xFF3F51B5.toInt()
 private const val GREEN = 0xFF0B8043.toInt()
 private const val ORANGE = 0xFFF4511E.toInt()
 
+private val previewMoment =
+    AgendaMoment(PreviewToday, LocalDateTime.parse("2026-10-06T08:35").atZone(madrid).toInstant())
+
 private var lastId = 0L
 
 private fun timed(
@@ -100,7 +103,7 @@ private fun previewState(): AgendaState {
 @Composable
 internal fun AgendaListPreview() {
     PreviewSurface {
-        AgendaList(rememberLazyListState(), previewState(), PreviewToday, onOpenEvent = {})
+        AgendaList(rememberLazyListState(), previewState(), previewMoment, onOpenEvent = {})
     }
 }
 
@@ -115,7 +118,7 @@ internal fun AgendaAdaptivePreview() {
         AgendaList(
             rememberLazyListState(),
             state,
-            PreviewToday,
+            previewMoment,
             onOpenEvent = {},
             selected = selected,
             modifier = modifier
@@ -143,7 +146,7 @@ internal fun AgendaNothingSelectedPreview() {
     PreviewSurface {
         AgendaMasterDetail(
             selected = null,
-            list = { AgendaList(rememberLazyListState(), state, PreviewToday, {}, modifier = it) },
+            list = { AgendaList(rememberLazyListState(), state, previewMoment, {}, modifier = it) },
             detail = {},
             modifier = Modifier.fillMaxSize()
         )

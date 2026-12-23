@@ -20,14 +20,20 @@ sealed interface AgendaItem {
         override val key: String get() = "m-$month"
     }
 
-    /** The sticky header of a day: its number and weekday. */
+    /** Where a day starts: the space above its events, and the place to scroll to. */
     data class DayHeader(override val date: LocalDate) : AgendaItem {
         override val key: String get() = "d-${date.toEpochDay()}"
     }
 
-    /** An event on [date]; [index] is its place in that day. */
-    data class EventRow(override val date: LocalDate, val index: Int, val entry: AgendaEntry) :
-        AgendaItem {
+    /** An event on [date]; [index] is its place in that day, and [isLast] whether it closes it. */
+    data class EventRow(
+        override val date: LocalDate,
+        val index: Int,
+        val entry: AgendaEntry,
+        val isLast: Boolean
+    ) : AgendaItem {
+        val isFirst: Boolean get() = index == 0
+
         override val key: String
             get() = "e-${date.toEpochDay()}-${entry.instance.eventId.value}-$index"
     }
@@ -47,7 +53,7 @@ object AgendaItems {
                 emptyList()
             }
             divider + AgendaItem.DayHeader(day.date) + day.entries.mapIndexed { index, entry ->
-                AgendaItem.EventRow(day.date, index, entry)
+                AgendaItem.EventRow(day.date, index, entry, index == day.entries.lastIndex)
             }
         }
     }

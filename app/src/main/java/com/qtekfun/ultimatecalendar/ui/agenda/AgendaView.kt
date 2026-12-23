@@ -6,7 +6,9 @@ package com.qtekfun.ultimatecalendar.ui.agenda
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -39,6 +41,7 @@ import com.qtekfun.ultimatecalendar.ui.components.EventListSkeleton
 import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.shell.ShellActions
 import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
+import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import com.qtekfun.ultimatecalendar.ui.theme.rememberReduceMotion
 import java.time.LocalDate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -70,6 +73,7 @@ fun AgendaScreen(
     viewModel: AgendaViewModel = viewModel()
 ) {
     val agenda by viewModel.state.collectAsStateWithLifecycle()
+    val now by viewModel.now.collectAsStateWithLifecycle()
     // Pulling the list down refreshes everything, as the header's button does.
     PullToRefreshBox(
         isRefreshing = state.refreshing,
@@ -79,7 +83,7 @@ fun AgendaScreen(
         AgendaView(
             agenda = agenda,
             date = state.date,
-            today = state.today,
+            moment = AgendaMoment(state.today, now),
             callbacks = AgendaCallbacks(
                 onOpenEvent = actions.onOpenEvent,
                 onSelectDate = actions.onSelectDate,
@@ -104,7 +108,7 @@ fun AgendaScreen(
 internal fun AgendaView(
     agenda: AgendaState,
     date: LocalDate,
-    today: LocalDate,
+    moment: AgendaMoment,
     callbacks: AgendaCallbacks,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -154,7 +158,7 @@ internal fun AgendaView(
 
     Box(modifier.fillMaxSize(), Alignment.Center) {
         if (ready) AgendaNotice(agenda, callbacks.onNewEvent, Modifier.padding(contentPadding))
-        AgendaList(list, agenda, today, callbacks.onOpenEvent, Modifier, contentPadding, selected)
+        AgendaList(list, agenda, moment, callbacks.onOpenEvent, Modifier, contentPadding, selected)
         if (!ready) {
             EventListSkeleton(
                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
@@ -189,7 +193,7 @@ private fun AgendaNotice(agenda: AgendaState, onNewEvent: () -> Unit, modifier: 
 internal fun AgendaList(
     list: LazyListState,
     agenda: AgendaState,
-    today: LocalDate,
+    moment: AgendaMoment,
     onOpenEvent: (EventInstance) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -202,14 +206,15 @@ internal fun AgendaList(
                     AgendaMonthDivider(item.month)
                 }
 
-                is AgendaItem.DayHeader -> stickyHeader(item.key, CONTENT_DAY) {
-                    AgendaDayHeader(item.date, today)
+                is AgendaItem.DayHeader -> item(item.key, CONTENT_DAY) {
+                    Spacer(Modifier.height(Spacing.l))
                 }
 
                 is AgendaItem.EventRow -> item(item.key, CONTENT_EVENT) {
                     AgendaEventRow(
-                        item.entry,
+                        item,
                         agenda.zone,
+                        moment,
                         onOpenEvent,
                         selected = selected != null && EventRef.of(item.entry.instance) == selected
                     )
