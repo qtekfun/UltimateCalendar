@@ -5,6 +5,7 @@ package com.qtekfun.ultimatecalendar.ui.timegrid
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,6 +24,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,7 +113,8 @@ internal fun TimedEventBlock(
     zone: ZoneId,
     onClick: (EventInstance) -> Unit,
     modifier: Modifier = Modifier,
-    lifted: Boolean = false
+    lifted: Boolean = false,
+    narrow: Boolean = false
 ) {
     val paint = eventPaint(block.color, block.instance.selfStatus)
     val time = block.instance.time as EventTime.Timed
@@ -122,7 +128,7 @@ internal fun TimedEventBlock(
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = description }
             .clickable(onClickLabel = detailLabel) { onClick(block.instance) },
-        shape = CalendarShapes.eventChip,
+        shape = if (narrow) CalendarShapes.narrowEvent else CalendarShapes.eventChip,
         color = paint.fill,
         contentColor = paint.text,
         border = paint.border,
@@ -132,8 +138,12 @@ internal fun TimedEventBlock(
             Modifier
                 .fillMaxSize()
                 .then(if (lifted) Modifier.dragHandle(paint.text) else Modifier)
-                .padding(horizontal = 8.dp, vertical = 2.dp)
+                .padding(horizontal = if (narrow) 4.dp else 12.dp, vertical = 4.dp)
         ) {
+            if (narrow) {
+                NarrowTitle(block.instance, paint)
+                return@Column
+            }
             Text(
                 block.instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
                 style = MaterialTheme.calendarType.eventTitle,
@@ -161,6 +171,21 @@ internal fun TimedEventBlock(
     }
 }
 
+/** The title alone, as many lines as the block has: beside other days a time would never fit. */
+@Composable
+private fun NarrowTitle(instance: EventInstance, paint: EventPaint) {
+    Text(
+        instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
+        style = MaterialTheme.calendarType.eventDetail.copy(
+            fontWeight = FontWeight.SemiBold,
+            hyphens = Hyphens.Auto,
+            lineBreak = LineBreak.Paragraph
+        ),
+        overflow = TextOverflow.Clip,
+        textDecoration = strike(paint)
+    )
+}
+
 @Composable
 internal fun AllDayEventBar(
     bar: AllDayBar,
@@ -184,14 +209,18 @@ internal fun AllDayEventBar(
         border = paint.border,
         shadowElevation = if (lifted) LIFT else 0.dp
     ) {
-        Text(
-            title,
-            Modifier.padding(horizontal = 8.dp),
-            style = MaterialTheme.calendarType.eventTitle,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDecoration = strike(paint)
-        )
+        Box(contentAlignment = Alignment.CenterStart) {
+            Text(
+                title,
+                Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.calendarType.eventTitle,
+                maxLines = 1,
+                softWrap = false,
+                // In a column this narrow an ellipsis would take the place of two letters.
+                overflow = TextOverflow.Clip,
+                textDecoration = strike(paint)
+            )
+        }
     }
 }
 

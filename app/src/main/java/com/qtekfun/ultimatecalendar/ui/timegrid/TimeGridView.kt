@@ -6,6 +6,7 @@ package com.qtekfun.ultimatecalendar.ui.timegrid
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -112,50 +113,55 @@ internal fun TimeGridView(
     FollowZoomScroll(LocalGridZoom.current, scroll)
     val drag = rememberDragController(callbacks.editing, busy = pending != null)
     val reduceMotion = rememberReduceMotion()
-    Box(modifier.dragGestures(drag)) {
-        key(periods) {
-            val pager = rememberPagerState(periods.pageOf(date) ?: PeriodPages.CENTER) {
-                PeriodPages.COUNT
-            }
-            SideEffect { drag.currentPage = { pager.currentPage } }
-            DragEdgeEffect(drag, pager, scroll, reduceMotion)
-            BackHandler(enabled = drag.active) { drag.cancel() }
-            LaunchedEffect(date) {
-                val target = periods.pageOf(date)
-                when {
-                    target == null -> anchor = date
-                    target != pager.currentPage -> pager.moveTo(target, reduceMotion)
+    Column(modifier) {
+        if (view == CalendarView.DAY) {
+            WeekStrip(date, state.today, state.firstDayOfWeek, onSelectDate)
+        }
+        Box(Modifier.weight(1f).dragGestures(drag)) {
+            key(periods) {
+                val pager = rememberPagerState(periods.pageOf(date) ?: PeriodPages.CENTER) {
+                    PeriodPages.COUNT
                 }
-            }
-            LaunchedEffect(pager) {
-                snapshotFlow { pager.settledPage }.collect { page ->
-                    val settled = periods.dateAt(page)
-                    if (settled != selected) onSelectDate(settled)
+                SideEffect { drag.currentPage = { pager.currentPage } }
+                DragEdgeEffect(drag, pager, scroll, reduceMotion)
+                BackHandler(enabled = drag.active) { drag.cancel() }
+                LaunchedEffect(date) {
+                    val target = periods.pageOf(date)
+                    when {
+                        target == null -> anchor = date
+                        target != pager.currentPage -> pager.moveTo(target, reduceMotion)
+                    }
                 }
-            }
-            HorizontalPager(
-                pager,
-                Modifier.fillMaxSize(),
-                userScrollEnabled = !drag.active
-            ) { page ->
-                val range = ViewPeriods.range(view, periods.dateAt(page), state.firstDayOfWeek)
-                val content by remember(range) { pages.page(range) }
-                    .collectAsStateWithLifecycle(remember(range) { pages.initial(range) })
-                TimeGridPageContent(
-                    content.page,
-                    content.failed,
-                    now,
-                    scroll,
-                    callbacks,
-                    options = gridOptions(state, range),
-                    drag = PageDrag(drag, page, pending)
-                )
+                LaunchedEffect(pager) {
+                    snapshotFlow { pager.settledPage }.collect { page ->
+                        val settled = periods.dateAt(page)
+                        if (settled != selected) onSelectDate(settled)
+                    }
+                }
+                HorizontalPager(
+                    pager,
+                    Modifier.fillMaxSize(),
+                    userScrollEnabled = !drag.active
+                ) { page ->
+                    val range = ViewPeriods.range(view, periods.dateAt(page), state.firstDayOfWeek)
+                    val content by remember(range) { pages.page(range) }
+                        .collectAsStateWithLifecycle(remember(range) { pages.initial(range) })
+                    TimeGridPageContent(
+                        content.page,
+                        content.failed,
+                        now,
+                        scroll,
+                        callbacks,
+                        options = gridOptions(state, range),
+                        drag = PageDrag(drag, page, pending)
+                    )
+                }
             }
         }
     }
 }
 
-/** What differs in the Week view: week numbers and a limit of all-day rows. */
+/** What differs between the views: week numbers, a limit of all-day rows and the day headers. */
 private fun gridOptions(state: ShellUiState, range: DateRange): GridOptions =
     if (state.view == CalendarView.WEEK) {
         GridOptions(
@@ -165,7 +171,8 @@ private fun gridOptions(state: ShellUiState, range: DateRange): GridOptions =
             allDayRowLimit = WEEK_ALL_DAY_ROWS
         )
     } else {
-        GridOptions()
+        // The strip above the Day view already names the day.
+        GridOptions(showDays = state.view != CalendarView.DAY)
     }
 
 /** A vertical scroll that starts at the first hour people look at, not at midnight. */
