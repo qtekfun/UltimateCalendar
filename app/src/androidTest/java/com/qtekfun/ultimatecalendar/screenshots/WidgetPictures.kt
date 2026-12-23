@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.qtekfun.ultimatecalendar.screenshots
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.RemoteViews
+import androidx.core.graphics.createBitmap
+import androidx.test.platform.app.InstrumentationRegistry
+import com.qtekfun.ultimatecalendar.R
+import com.qtekfun.ultimatecalendar.domain.agenda.AgendaEntry
+import com.qtekfun.ultimatecalendar.domain.agenda.AgendaSlot
+import com.qtekfun.ultimatecalendar.domain.model.AttendeeStatus
+import com.qtekfun.ultimatecalendar.domain.model.CalendarId
+import com.qtekfun.ultimatecalendar.domain.model.EventId
+import com.qtekfun.ultimatecalendar.domain.model.EventInstance
+import com.qtekfun.ultimatecalendar.domain.model.EventTime
+import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
+import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgets
+import com.qtekfun.ultimatecalendar.domain.widget.WidgetPalette
+import com.qtekfun.ultimatecalendar.widget.AgendaWidgetViews
+import com.qtekfun.ultimatecalendar.widget.MonthWidgetViews
+import com.qtekfun.ultimatecalendar.widget.WidgetFormats
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+
+/**
+ * The widgets drawn as a launcher would, with made-up events, to look at them without placing
+ * one. The Agenda's list needs a launcher, so its rows are stacked below its header.
+ */
+class WidgetPictures(private val context: Context, private val zone: ZoneId) {
+    private val formats = WidgetFormats(context, zone)
+    private val density = context.resources.displayMetrics.density
+
+    private val statuses = listOf(
+        AttendeeStatus.ACCEPTED,
+        AttendeeStatus.NEEDS_ACTION,
+        AttendeeStatus.TENTATIVE,
+        AttendeeStatus.DECLINED
+    )
+
+    private fun entry(day: LocalDate, index: Int): AgendaEntry {
+        val start = day.atTime(FIRST_HOUR + index * 2, 0).atZone(zone).toInstant()
+        val end = start.plusSeconds(HOUR_SECONDS)
+        val color = COLORS[index % COLORS.size]
+        val instance = EventInstance(
+            EventId(index.toLong()),
+            CalendarId(1),
+            "Sample ${index + 1}",
+            EventTime.Timed(start, end, zone),
+            location = "Room ${index + 1}",
+            color = color,
+            selfStatus = statuses[index]
+        )
+        return AgendaEntry(instance, AgendaSlot.Span(start, end), color, null)
+    }
+
+    fun month(today: LocalDate, dark: Boolean): Bitmap {
+        val events = statuses.indices.map { entry(today.plusDays(it.toLong()), it).instance }
+        val model = MonthWidgets.build(
+            YearMonth.from(today),
+            today,
+            DayOfWeek.MONDAY,
+            zone,
+            events,
+            emptyMap(),
+            maxMarkers = 3
+        )
+        val palette = WidgetPalette.of(dark, amoled = false, tones = null)
+        return draw { inflate(MonthWidgetViews.grid(context, 1, model, palette, formats)) }
+    }
+
+    fun agenda(today: LocalDate, dark: Boolean): Bitmap {
+        val palette = WidgetPalette.of(dark, amoled = false, tones = null)
+        val day = AgendaWidgetRow.Day(today, isToday = true, isTomorrow = false)
+        val rows = listOf(AgendaWidgetViews.day(context, day, palette, formats)) +
+            statuses.indices.map {
+                val row = AgendaWidgetRow.Event(entry(today, it))
+                AgendaWidgetViews.event(context, row, palette, formats)
+            }
+        return draw {
+            val frame = inflate(AgendaWidgetViews.frame(context, 1, today, palette, formats))
+            val list = frame.findViewById<View>(R.id.widget_list)
+            val column = list.parent as LinearLayout
+            column.removeView(list)
+            rows.forEach { column.addView(inflate(it)) }
+            frame
+        }
+    }
+
+    private fun inflate(views: RemoteViews) = views.apply(context, FrameLayout(context))
+
+    private fun draw(build: () -> View): Bitmap {
+        val side = (SIDE_DP * density).toInt()
+        val image = createBitmap(side, side)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val exactly = View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY)
+            build().apply {
+                measure(exactly, exactly)
+                layout(0, 0, side, side)
+                draw(Canvas(image))
+            }
+        }
+        return image
+    }
+
+    private companion object {
+        const val SIDE_DP = 340
+        const val FIRST_HOUR = 10
+        const val HOUR_SECONDS = 3600L
+        val COLORS = listOf(0xFF1A73E8, 0xFFF4511E, 0xFF188038, 0xFF8E24AA).map { it.toInt() }
+    }
+}

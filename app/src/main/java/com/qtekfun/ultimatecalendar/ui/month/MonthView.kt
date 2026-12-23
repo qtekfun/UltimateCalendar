@@ -5,8 +5,12 @@ package com.qtekfun.ultimatecalendar.ui.month
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -19,10 +23,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.qtekfun.ultimatecalendar.domain.month.DayPanel
 import com.qtekfun.ultimatecalendar.domain.month.MonthDensity
 import com.qtekfun.ultimatecalendar.domain.month.MonthPage
 import com.qtekfun.ultimatecalendar.domain.month.MonthPages
@@ -31,6 +38,7 @@ import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.components.moveTo
 import com.qtekfun.ultimatecalendar.ui.shell.ShellActions
 import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import com.qtekfun.ultimatecalendar.ui.theme.rememberReduceMotion
 import java.time.DayOfWeek
@@ -72,7 +80,7 @@ fun MonthScreen(
  * A vertical, swipeable run of month pages. The shell's selected date is followed by the pager
  * (Today, the date picker) and the date of the month it settles on after a swipe is reported
  * through [onSelectDate]. Each page reads its own month once and keeps its layout while it is on
- * screen. Where there is room, a tap on a day shows its events in a panel under the month;
+ * screen. Where there is room, a tap on a day shows its events in a panel under or beside the month;
  * elsewhere it opens the day.
  */
 @Composable
@@ -91,7 +99,7 @@ internal fun MonthView(
     val floating = LocalFloatingBarSpace.current
     BoxWithConstraints(modifier) {
         val fontScale = LocalDensity.current.fontScale
-        val panel = MonthDensity.panelHeight((maxHeight - floating).value, fontScale)
+        val panel = MonthDensity.panel(maxWidth.value, (maxHeight - floating).value, fontScale)
         val hasPanel = panel != null
         val pageCallbacks = remember(callbacks, onSelectDate, hasPanel) {
             if (hasPanel) {
@@ -107,25 +115,14 @@ internal fun MonthView(
             zone,
             selected = date.takeIf { hasPanel }
         )
-        Column {
-            // Without a panel the weeks fill the view: nothing scrolls, so nothing goes behind
-            // the floating bar.
-            MonthPager(
-                date,
-                source,
-                context,
-                pageCallbacks,
-                onSelectDate,
-                onPage = { shown = it },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(bottom = if (hasPanel) Spacing.s else floating)
-            )
-            if (panel != null) {
-                val day = remember(shown, date) { shown?.day(date) ?: DaySheet(date, emptyList()) }
-                MonthDayPanel(day, zone, callbacks, Modifier.height(panel.dp + floating))
-            }
+        val month: @Composable (Modifier) -> Unit = {
+            MonthPager(date, source, context, pageCallbacks, onSelectDate, { shown = it }, it)
         }
+        val events: @Composable (Shape, Modifier) -> Unit = { shape, size ->
+            val day = remember(shown, date) { shown?.day(date) ?: DaySheet(date, emptyList()) }
+            MonthDayPanel(day, zone, callbacks, shape, size)
+        }
+        MonthWithPanel(panel, floating, month, events)
     }
     sheet?.let { open ->
         MonthDaySheet(
@@ -141,6 +138,36 @@ internal fun MonthView(
             },
             onDismiss = { sheet = null }
         )
+    }
+}
+
+/** Puts the [month] and the [events] of the chosen day where [panel] says. */
+@Composable
+private fun MonthWithPanel(
+    panel: DayPanel?,
+    floating: Dp,
+    month: @Composable (Modifier) -> Unit,
+    events: @Composable (Shape, Modifier) -> Unit
+) {
+    when (panel) {
+        is DayPanel.Beside -> Row {
+            month(Modifier.weight(1f).padding(bottom = Spacing.s))
+            events(
+                CalendarShapes.card,
+                Modifier
+                    .padding(start = Spacing.s, end = Spacing.l, bottom = Spacing.l)
+                    .width(panel.width.dp)
+                    .fillMaxHeight()
+            )
+        }
+
+        is DayPanel.Below -> Column {
+            month(Modifier.weight(1f).padding(bottom = Spacing.s))
+            events(CalendarShapes.sheet, Modifier.height(panel.height.dp + floating))
+        }
+
+        // The weeks fill the view: nothing scrolls, so nothing goes behind the floating bar.
+        null -> month(Modifier.fillMaxSize().padding(bottom = floating))
     }
 }
 

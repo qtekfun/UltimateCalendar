@@ -27,6 +27,7 @@ import com.qtekfun.ultimatecalendar.screenshots.DemoProvider
 import com.qtekfun.ultimatecalendar.screenshots.DemoWeek
 import com.qtekfun.ultimatecalendar.screenshots.DeviceTools
 import com.qtekfun.ultimatecalendar.screenshots.ScreenshotFiles
+import com.qtekfun.ultimatecalendar.screenshots.WidgetPictures
 import com.qtekfun.ultimatecalendar.sync.InvitationCheckOutcome
 import com.qtekfun.ultimatecalendar.sync.InvitationChecker
 import dagger.hilt.android.testing.BindValue
@@ -91,10 +92,14 @@ class Screenshots {
     private var armed = false
     private var kind = PHONE
 
+    /** Also takes what the store does not show, to look at it: settings, wizard and widgets. */
+    private var review = false
+
     @Before
     fun setUp() {
         val arguments = InstrumentationRegistry.getArguments()
         assumeTrue(arguments.getString("screenshots") == "true")
+        review = arguments.getString("review") == "true"
         hilt.inject()
         armed = true
         grant(Manifest.permission.READ_CALENDAR)
@@ -177,6 +182,7 @@ class Screenshots {
             driver.launch()
             lightViews(locale, week, driver)
             darkDay(locale, driver)
+            if (review) reviewScreens(driver)
         } catch (failure: Throwable) {
             // What the screen showed when it went wrong, for whoever reads the artifact.
             snap(locale, "failure", DeviceTools.screen())
@@ -218,6 +224,23 @@ class Screenshots {
         driver.switchTo(R.string.shell_view_day)
         driver.waitForText(driver.string(R.string.shell_view_day))
         snap(locale, "7_day_dark", driver.capture())
+    }
+
+    /** In the dark first, as the day view left it, then light. */
+    private fun reviewScreens(driver: AppDriver) {
+        val widgets = WidgetPictures(context, zone)
+        val today = NOW.toLocalDate()
+        listOf(true to "dark", false to "light").forEach { (dark, name) ->
+            settings.update { it.copy(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) }
+            files.save(REVIEW, kind, "widget_month_$name", widgets.month(today, dark))
+            files.save(REVIEW, kind, "widget_agenda_$name", widgets.agenda(today, dark))
+        }
+        driver.openSettings()
+        files.save(REVIEW, kind, "settings", driver.capture())
+        driver.openWizard()
+        files.save(REVIEW, kind, "wizard", driver.capture())
+        driver.back()
+        driver.back()
     }
 
     /**
@@ -311,6 +334,7 @@ class Screenshots {
     private companion object {
         val NOW: LocalDateTime = LocalDateTime.of(2026, 10, 12, 9, 5)
         val LOCALES = listOf(StoreLocale("en-US", "en-US"), StoreLocale("es-ES", "es-ES"))
+        const val REVIEW = "review"
         const val PHONE = "phoneScreenshots"
         const val TABLET = "tenInchScreenshots"
         const val DEMO_CLOCK = "0905"

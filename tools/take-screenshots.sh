@@ -8,12 +8,16 @@
 # fastlane/metadata/android. It refuses to run on a physical device: the test fills the
 # calendar provider with made-up events and must never touch a real phone.
 #
+# With an explicit <dest> it also takes, under <dest>/review/, screens the store does not show
+# (settings, wizard, widgets), to look at them.
+#
 # Usage: tools/take-screenshots.sh [phone|tablet] [dest]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 kind=${1:-phone}
 dest=${2:-fastlane/metadata/android}
+review=$([[ $# -ge 2 ]] && echo true || echo false)
 package=com.qtekfun.ultimatecalendar
 case "$kind" in
   phone) method=phoneScreenshots ;;
@@ -29,7 +33,7 @@ if [[ "$qemu" != "1" ]]; then
 fi
 
 ./gradlew installDebug installDebugAndroidTest
-out=$(adb shell am instrument -w -e screenshots true \
+out=$(adb shell am instrument -w -e screenshots true -e review "$review" \
   -e class "$package.Screenshots#$method" \
   "$package.test/$package.HiltTestRunner" | tr -d '\r')
 echo "$out"

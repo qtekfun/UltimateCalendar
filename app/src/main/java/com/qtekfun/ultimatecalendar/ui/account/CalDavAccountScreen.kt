@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -49,6 +48,7 @@ import com.qtekfun.ultimatecalendar.domain.caldav.CalDavCalendarItem
 import com.qtekfun.ultimatecalendar.domain.model.CalendarId
 import com.qtekfun.ultimatecalendar.sync.engine.SyncStatus
 import com.qtekfun.ultimatecalendar.ui.settings.Hint
+import com.qtekfun.ultimatecalendar.ui.settings.RowGap
 import com.qtekfun.ultimatecalendar.ui.settings.RowMinHeight
 import com.qtekfun.ultimatecalendar.ui.settings.SectionTitle
 import com.qtekfun.ultimatecalendar.ui.settings.SettingsCard
@@ -78,7 +78,7 @@ internal fun CalDavAccountContent(
     ) {
         SettingsCard {
             InfoRow(stringResource(R.string.caldav_account_server), signedIn.account.serverUrl)
-            HorizontalDivider()
+            RowGap()
             InfoRow(stringResource(R.string.caldav_account_user), signedIn.account.loginName)
         }
         SectionTitle(stringResource(R.string.caldav_account_sync_section))
@@ -217,7 +217,7 @@ private fun CalendarsCard(
             )
         }
         calendars.forEach { calendar ->
-            HorizontalDivider()
+            RowGap()
             CalendarSwitchRow(calendar) { onSetEnabled(calendar.id, it) }
         }
     }

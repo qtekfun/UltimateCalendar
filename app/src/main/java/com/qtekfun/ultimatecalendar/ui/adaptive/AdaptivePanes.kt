@@ -49,8 +49,7 @@ fun PaneDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                 .widthIn(max = Dimens.dialogMaxWidth)
                 .fillMaxWidth()
                 .fillMaxHeight(DIALOG_HEIGHT_FRACTION),
-            shape = CalendarShapes.card,
-            tonalElevation = Spacing.s
+            shape = CalendarShapes.card
         ) { content() }
     }
 }
