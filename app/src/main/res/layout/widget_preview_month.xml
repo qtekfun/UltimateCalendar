@@ -16,16 +16,16 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/widget_preview_month"
-        android:textColor="#FF15201C"
+        android:textColor="@color/widget_preview_text"
         android:textSize="16sp"
         android:textStyle="bold" />
 
-    <TextView
+    <ImageView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:text="@string/widget_preview_grid"
-        android:textColor="#FF3F4D48"
-        android:textSize="12sp" />
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_preview_month_grid" />
 </LinearLayout>

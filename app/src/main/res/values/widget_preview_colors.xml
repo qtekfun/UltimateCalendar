@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- The widget picker's previews; the same colors as the widgets (WidgetPalette). -->
+<resources>
+    <color name="widget_preview_background">#FFF3FAF6</color>
+    <color name="widget_preview_cell">#FFDFEAE5</color>
+    <color name="widget_preview_text">#FF15201C</color>
+    <color name="widget_preview_accent">#FF006B5D</color>
+    <color name="widget_preview_blue">#FFC8DEF3</color>
+    <color name="widget_preview_on_blue">#FF0B3468</color>
+    <color name="widget_preview_green">#FFC6E2D2</color>
+    <color name="widget_preview_on_green">#FF0A3A1F</color>
+    <color name="widget_preview_pink">#FFEDCCD8</color>
+    <color name="widget_preview_on_pink">#FF5E0A2A</color>
+</resources>

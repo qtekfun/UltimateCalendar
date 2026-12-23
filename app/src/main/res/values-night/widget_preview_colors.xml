@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <color name="widget_preview_background">#FF15201C</color>
+    <color name="widget_preview_cell">#FF293A34</color>
+    <color name="widget_preview_text">#FFE2ECE7</color>
+    <color name="widget_preview_accent">#FF82D8C6</color>
+    <color name="widget_preview_blue">#FF17498A</color>
+    <color name="widget_preview_on_blue">#FFD8E6F8</color>
+    <color name="widget_preview_green">#FF174F2B</color>
+    <color name="widget_preview_on_green">#FFD3EBDB</color>
+    <color name="widget_preview_pink">#FF6E1F3E</color>
+    <color name="widget_preview_on_pink">#FFF8D9E3</color>
+</resources>
