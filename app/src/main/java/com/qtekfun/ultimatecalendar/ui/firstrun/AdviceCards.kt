@@ -6,15 +6,22 @@ package com.qtekfun.ultimatecalendar.ui.firstrun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -23,12 +30,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.firstrun.PhoneMaker
 import com.qtekfun.ultimatecalendar.domain.firstrun.TestDelivery
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -38,14 +45,44 @@ import kotlinx.coroutines.delay
 private const val CHECK_EVERY_MS = 5_000L
 
 @Composable
-internal fun StepSurface(content: @Composable ColumnScope.() -> Unit) {
+internal fun StepSurface(done: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = CalendarShapes.card,
+        // What is done steps back, so what is left stands out.
+        color = if (done) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             content()
+        }
+    }
+}
+
+/** The name of a step and, once it is allowed, a pill that says so. */
+@Composable
+internal fun StepTitle(title: Int, done: Boolean = false) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.semantics { heading() }
+    )
+    if (done) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                Arrangement.spacedBy(6.dp),
+                Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(16.dp))
+                Text(
+                    stringResource(R.string.wizard_allowed),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
     }
 }
@@ -80,19 +117,14 @@ private fun makerAdvice(maker: PhoneMaker): Int = when (maker) {
 internal fun OtherAppsCard(packages: List<String>, viewModel: FirstRunViewModel) {
     val context = LocalContext.current
     StepSurface {
-        Text(
-            stringResource(R.string.wizard_other_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() }
-        )
+        StepTitle(R.string.wizard_other_title)
         Text(
             stringResource(R.string.wizard_other_why),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         packages.forEach { name ->
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { PhoneSettings.openOtherAppNotifications(context, name) }
             ) {
                 Text(stringResource(R.string.wizard_other_open, viewModel.label(name)))
@@ -116,18 +148,13 @@ internal fun TestReminderCard(viewModel: FirstRunViewModel) {
     }
     val title = stringResource(R.string.wizard_test_notification)
     StepSurface {
-        Text(
-            stringResource(R.string.wizard_test_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() }
-        )
+        StepTitle(R.string.wizard_test_title)
         Text(
             stringResource(R.string.wizard_test_why),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        OutlinedButton(onClick = { viewModel.sendTest(title) }) {
+        FilledTonalButton(onClick = { viewModel.sendTest(title) }) {
             Text(stringResource(R.string.wizard_test_button))
         }
         delivery?.let {

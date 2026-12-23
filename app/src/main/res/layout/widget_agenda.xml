@@ -40,7 +40,7 @@
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:singleLine="true"
-                android:textSize="18sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <ImageButton

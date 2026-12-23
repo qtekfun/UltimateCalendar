@@ -35,8 +35,9 @@ internal object WidgetTheme {
     /** The system's tonal colors; they exist from Android 12, where the caller checked. */
     @RequiresApi(Build.VERSION_CODES.S)
     private fun tonesOf(context: Context): DynamicTones = DynamicTones(
-        neutral10 = context.getColor(android.R.color.system_neutral1_10),
+        neutral50 = context.getColor(android.R.color.system_neutral1_50),
         neutral100 = context.getColor(android.R.color.system_neutral1_100),
+        neutral800 = context.getColor(android.R.color.system_neutral1_800),
         neutral900 = context.getColor(android.R.color.system_neutral1_900),
         neutralVariant200 = context.getColor(android.R.color.system_neutral2_200),
         neutralVariant700 = context.getColor(android.R.color.system_neutral2_700),

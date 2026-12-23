@@ -15,31 +15,46 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_today"
-        android:textColor="#FF0B63CE"
-        android:textSize="16sp"
+        android:textColor="#FF006B5D"
+        android:textSize="18sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="8dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_event_fill"
+        android:backgroundTint="#FFC8DEF3"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:singleLine="true"
         android:text="@string/widget_preview_event_1"
-        android:textColor="#FF1B1B1F"
+        android:textColor="#FF0B3468"
         android:textSize="13sp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="6dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_event_fill"
+        android:backgroundTint="#FFC6E2D2"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:singleLine="true"
         android:text="@string/widget_preview_event_2"
-        android:textColor="#FF1B1B1F"
+        android:textColor="#FF0A3A1F"
         android:textSize="13sp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="6dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_event_fill"
+        android:backgroundTint="#FFEDCCD8"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:singleLine="true"
         android:text="@string/widget_preview_event_3"
-        android:textColor="#FF1B1B1F"
+        android:textColor="#FF5E0A2A"
         android:textSize="13sp" />
 </LinearLayout>

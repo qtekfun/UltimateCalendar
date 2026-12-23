@@ -3,11 +3,9 @@
   SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<!-- An event's color dot in the Agenda widget; the code tints it. -->
+<!-- An event's card in the Agenda widget; the code tints it with the event's soft tone. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
+    android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
-    <size
-        android:width="12dp"
-        android:height="12dp" />
+    <corners android:radius="16dp" />
 </shape>

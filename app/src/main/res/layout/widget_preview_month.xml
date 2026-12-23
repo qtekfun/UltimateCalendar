@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/widget_preview_month"
-        android:textColor="#FF1B1B1F"
+        android:textColor="#FF15201C"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -26,6 +26,6 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/widget_preview_grid"
-        android:textColor="#FF44474F"
+        android:textColor="#FF3F4D48"
         android:textSize="12sp" />
 </LinearLayout>

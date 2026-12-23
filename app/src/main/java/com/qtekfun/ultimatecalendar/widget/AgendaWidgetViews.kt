@@ -6,13 +6,18 @@ package com.qtekfun.ultimatecalendar.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetPalette
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetTap
+import com.qtekfun.ultimatecalendar.ui.theme.EventChipColors
+import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
+import com.qtekfun.ultimatecalendar.ui.theme.eventChipColors
 import java.time.LocalDate
 
 /** Draws the Agenda widget (T38): its header and the hook of its list; the rows come from the service. */
@@ -82,18 +87,18 @@ internal object AgendaWidgetViews {
         val time = formats.time(entry.slot)
         val location = entry.instance.location?.takeIf { it.isNotBlank() }
         val color = entry.color ?: palette.accent
-        // An invitation not answered yet is an outlined dot, like its chip in the app.
-        setViewVisibility(R.id.event_marker, if (entry.isPending) View.GONE else View.VISIBLE)
-        setViewVisibility(
-            R.id.event_marker_pending,
-            if (entry.isPending) View.VISIBLE else View.GONE
+        // The same soft tones, borders and strike-through as the event's card in the app.
+        val colors = eventChipColors(
+            entry.color ?: palette.accent,
+            EventDisplay.of(entry.instance.selfStatus),
+            palette.dark,
+            palette.background,
+            palette.text,
+            palette.secondaryText
         )
-        tint(R.id.event_marker, color)
-        tint(R.id.event_marker_pending, color)
+        paintCard(this, colors)
         setTextViewText(R.id.event_title, title)
-        setTextColor(R.id.event_title, palette.text)
         setTextViewText(R.id.event_detail, listOfNotNull(time, location).joinToString(SEPARATOR))
-        setTextColor(R.id.event_detail, palette.secondaryText)
         val spoken = listOfNotNull(
             title,
             time,
@@ -102,6 +107,21 @@ internal object AgendaWidgetViews {
         ).joinToString(", ")
         setContentDescription(R.id.event_root, spoken)
         setOnClickFillInIntent(R.id.event_root, WidgetIntents.fillIn(row.tap))
+    }
+
+    private fun paintCard(views: RemoteViews, colors: EventChipColors) {
+        // A tint cannot make the white card transparent, so without a fill it goes.
+        val filled = colors.container.alpha > 0f
+        views.setViewVisibility(R.id.event_fill, if (filled) View.VISIBLE else View.GONE)
+        views.tint(R.id.event_fill, colors.container.toArgb())
+        val border = colors.border
+        views.setViewVisibility(R.id.event_outline, if (border == null) View.GONE else View.VISIBLE)
+        if (border != null) views.tint(R.id.event_outline, border.toArgb())
+        val strike = if (colors.strikeThrough) Paint.STRIKE_THRU_TEXT_FLAG else 0
+        listOf(R.id.event_title, R.id.event_detail).forEach { id ->
+            views.setTextColor(id, colors.content.toArgb())
+            views.setInt(id, "setPaintFlags", Paint.ANTI_ALIAS_FLAG or strike)
+        }
     }
 
     private const val SEPARATOR = " · "
