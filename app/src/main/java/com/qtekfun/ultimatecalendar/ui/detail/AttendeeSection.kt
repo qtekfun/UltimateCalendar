@@ -5,11 +5,8 @@ package com.qtekfun.ultimatecalendar.ui.detail
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,13 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +32,8 @@ import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.detail.AttendeeGroups
 import com.qtekfun.ultimatecalendar.domain.detail.AttendeeRow
 import com.qtekfun.ultimatecalendar.domain.model.AttendeeStatus
+import com.qtekfun.ultimatecalendar.ui.components.ConnectedButtons
+import com.qtekfun.ultimatecalendar.ui.components.ConnectedOption
 import com.qtekfun.ultimatecalendar.ui.components.SectionHeader
 import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
@@ -174,9 +166,8 @@ private fun Initial(label: String) {
 
 /**
  * Accept, Maybe and Decline (RF-06). The current answer is the filled one; while one is being
- * sent all wait and the chosen one shows a spinner. They wrap to more lines on large fonts.
+ * sent all wait and the chosen one shows a spinner.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ResponseButtons(
     current: AttendeeStatus?,
@@ -184,27 +175,30 @@ internal fun ResponseButtons(
     onRespond: (AttendeeStatus) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val chosen = stringResource(R.string.detail_selected)
+    val sending = stringResource(R.string.detail_sending_answer)
     Column(modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
         Text(
             stringResource(R.string.detail_going),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = Spacing.s)
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            modifier = Modifier.padding(top = Spacing.s)
-        ) {
-            ANSWERS.forEach { (status, label) ->
-                ResponseButton(
+        ConnectedButtons(
+            ANSWERS.map { (status, label) ->
+                val isSending = responding == status
+                val isChosen = current == status
+                ConnectedOption(
                     label = stringResource(label),
-                    selected = current == status,
-                    sending = responding == status,
-                    enabled = responding == null,
-                    onClick = { onRespond(status) }
+                    onClick = { onRespond(status) },
+                    chosen = isChosen,
+                    busy = isSending,
+                    enabled = responding == null || isSending || isChosen,
+                    state = if (isSending) sending else chosen.takeIf { isChosen }
                 )
-            }
-        }
+            },
+            Modifier.padding(top = Spacing.s)
+        )
     }
 }
 
@@ -213,35 +207,3 @@ private val ANSWERS = listOf(
     AttendeeStatus.TENTATIVE to R.string.detail_maybe,
     AttendeeStatus.DECLINED to R.string.detail_decline
 )
-
-@Composable
-private fun ResponseButton(
-    label: String,
-    selected: Boolean,
-    sending: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    val chosen = stringResource(R.string.detail_selected)
-    val sendingText = stringResource(R.string.detail_sending_answer)
-    val modifier = Modifier.heightIn(min = Dimens.minTouch).semantics {
-        if (sending) {
-            stateDescription = sendingText
-        } else if (selected) {
-            stateDescription = chosen
-        }
-    }
-    val content: @Composable () -> Unit = {
-        when {
-            sending -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            selected -> Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(18.dp))
-        }
-        if (sending || selected) Spacer(Modifier.width(Spacing.s))
-        Text(label)
-    }
-    if (selected || sending) {
-        FilledTonalButton(onClick, modifier, enabled = enabled || sending) { content() }
-    } else {
-        OutlinedButton(onClick, modifier, enabled = enabled) { content() }
-    }
-}

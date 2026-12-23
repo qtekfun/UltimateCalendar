@@ -249,9 +249,9 @@ private fun InvitationCard(
         Column(
             Modifier.padding(
                 start = Spacing.l,
-                end = Spacing.s,
-                top = Spacing.m,
-                bottom = Spacing.s
+                end = Spacing.l,
+                top = Spacing.l,
+                bottom = Spacing.l
             )
         ) {
             Text(

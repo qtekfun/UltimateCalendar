@@ -3,21 +3,15 @@
 
 package com.qtekfun.ultimatecalendar.ui.invitations
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.invitations.InvitationAnswer
-import com.qtekfun.ultimatecalendar.ui.theme.Dimens
+import com.qtekfun.ultimatecalendar.ui.components.ConnectedButtons
+import com.qtekfun.ultimatecalendar.ui.components.ConnectedOption
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 
 internal fun InvitationAnswer.label(): Int = when (this) {
@@ -41,23 +35,21 @@ internal fun answerActions(
 }
 
 /** Accept, Maybe and Decline; each says which event it answers ("Accept: Project kickoff"). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AnswerButtons(
     title: String,
     labels: Map<InvitationAnswer, String>,
     onAnswer: (InvitationAnswer) -> Unit
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        InvitationAnswer.entries.forEach { answer ->
+    ConnectedButtons(
+        InvitationAnswer.entries.map { answer ->
             val label = labels.getValue(answer)
-            val spoken = stringResource(R.string.invitation_answer_for, label, title)
-            TextButton(
+            ConnectedOption(
+                label = label,
                 onClick = { onAnswer(answer) },
-                modifier = Modifier
-                    .heightIn(min = Dimens.minTouch)
-                    .semantics { contentDescription = spoken }
-            ) { Text(label) }
-        }
-    }
+                spoken = stringResource(R.string.invitation_answer_for, label, title)
+            )
+        },
+        Modifier.padding(top = Spacing.m)
+    )
 }

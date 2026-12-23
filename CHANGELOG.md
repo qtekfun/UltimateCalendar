@@ -17,6 +17,7 @@ the notes of the tagged version.
 - The Agenda groups the events of each day in cards and marks what is happening now and what starts within the hour.
 - The Month has soft rounded days without lines, and tapping a day lists its events below.
 - Day and Week are calmer: a softer grid, the current time in a pill and more room for titles. The Day view shows its week above, to jump to another day.
+- The event detail opens with the event's color, invitations have large answer buttons, and the editor and settings group their fields in cards.
 
 ## [1.0.0-rc.8] - 2026-10-20
 

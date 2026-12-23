@@ -4,6 +4,7 @@
 package com.qtekfun.ultimatecalendar.ui.detail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,12 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.qtekfun.ultimatecalendar.ui.components.CardPlace
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 
@@ -69,4 +72,22 @@ internal fun RowIcon(icon: ImageVector) {
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(IconColumn)
     )
+}
+
+/** Facts of an event as one group of cards, each [facts] entry a [DetailRow]. */
+@Composable
+internal fun FactGroup(facts: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
+    if (facts.isEmpty()) return
+    Column(
+        modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        facts.forEachIndexed { index, fact ->
+            Surface(
+                Modifier.fillMaxWidth(),
+                shape = CardPlace.of(index, facts.size).shape,
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) { fact() }
+        }
+    }
 }
