@@ -18,10 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import com.qtekfun.ultimatecalendar.R
+import com.qtekfun.ultimatecalendar.domain.layout.NavigationStyle
 import com.qtekfun.ultimatecalendar.domain.layout.WidthClass
+import com.qtekfun.ultimatecalendar.domain.navigation.ViewPeriods
 import com.qtekfun.ultimatecalendar.domain.navigation.WeekNumbers
 import com.qtekfun.ultimatecalendar.ui.adaptive.currentAdaptiveLayout
 import com.qtekfun.ultimatecalendar.ui.components.CalendarTopBar
+import com.qtekfun.ultimatecalendar.ui.components.TopBarLayout
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -33,6 +36,15 @@ internal fun monthTitle(date: LocalDate, locale: Locale): String =
     date.format(DateTimeFormatter.ofPattern("LLLL y", locale))
         .replaceFirstChar { it.titlecase(locale) }
 
+/** The large title of a phone: the year only shows when it is not [today]'s. */
+internal fun shortMonthTitle(date: LocalDate, today: LocalDate, locale: Locale): String =
+    if (date.year == today.year) {
+        date.format(DateTimeFormatter.ofPattern("LLLL", locale))
+            .replaceFirstChar { it.titlecase(locale) }
+    } else {
+        monthTitle(date, locale)
+    }
+
 /** The shell's header: [CalendarTopBar] fed from [state], plus the date picker it opens. */
 @Composable
 fun ShellTopBar(
@@ -43,7 +55,10 @@ fun ShellTopBar(
     menuOpen: Boolean = false
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val title = monthTitle(state.date, LocalLocale.current.platformLocale)
+    val locale = LocalLocale.current.platformLocale
+    val title = monthTitle(state.date, locale)
+    val adaptive = currentAdaptiveLayout()
+    val floatingBar = adaptive.navigation == NavigationStyle.FLOATING_BAR
     val week = if (state.showWeekNumbers) {
         stringResource(
             R.string.shell_week_number,
@@ -53,7 +68,12 @@ fun ShellTopBar(
         null
     }
     CalendarTopBar(
-        title = title,
+        title = if (floatingBar) {
+            shortMonthTitle(state.date, state.today, locale)
+        } else {
+            title
+        },
+        fullTitle = title,
         subtitle = week,
         today = state.today,
         view = state.view,
@@ -61,6 +81,12 @@ fun ShellTopBar(
         pickerOpen = picking,
         onOpenDrawer = onOpenDrawer,
         menuOpen = menuOpen,
+        layout = TopBarLayout(
+            menuAtStart = !floatingBar,
+            showViews = !floatingBar,
+            showToday = !floatingBar ||
+                !ViewPeriods.shows(state.view, state.date, state.today, state.firstDayOfWeek)
+        ),
         onTitleClick = { picking = true },
         onSelectView = actions.onSelectView,
         onToday = actions.onToday,
@@ -69,7 +95,7 @@ fun ShellTopBar(
         modifier = modifier,
         // On a narrow screen the bar is full: the drawer has the action there.
         onRefresh = actions.onRefresh.takeUnless {
-            currentAdaptiveLayout().widthClass == WidthClass.COMPACT
+            adaptive.widthClass == WidthClass.COMPACT
         },
         refreshing = state.refreshing
     )

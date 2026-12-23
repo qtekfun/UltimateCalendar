@@ -77,8 +77,8 @@ data class CalendarTypography(
     /** "October 2026" in the top bar. */
     val monthTitle: TextStyle = TextStyle(
         fontFamily = DisplayFamily,
-        fontSize = 20.sp,
-        lineHeight = 28.sp,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
         fontWeight = FontWeight.SemiBold
     ),
     /** The number in a day badge. */

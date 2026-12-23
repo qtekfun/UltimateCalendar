@@ -38,44 +38,32 @@ class ComponentLogicTest {
     }
 
     @Test
-    fun `the create button starts expanded and collapses after scrolling down`() {
-        val tracker = FabScrollTracker(threshold = 10f)
-        assertTrue(tracker.expanded)
-        tracker.onScroll(6f)
-        assertTrue(tracker.expanded)
-        tracker.onScroll(6f)
-        assertFalse(tracker.expanded)
+    fun `the floating bar has four places and Week lends its own to 3 days`() {
+        val usual = listOf(
+            CalendarView.AGENDA,
+            CalendarView.DAY,
+            CalendarView.WEEK,
+            CalendarView.MONTH
+        )
+        usual.forEach { assertEquals(usual, viewBarEntries(it)) }
+        assertEquals(
+            listOf(
+                CalendarView.AGENDA,
+                CalendarView.DAY,
+                CalendarView.THREE_DAYS,
+                CalendarView.MONTH
+            ),
+            viewBarEntries(CalendarView.THREE_DAYS)
+        )
     }
 
     @Test
-    fun `scrolling back up expands it again`() {
-        val tracker = FabScrollTracker(threshold = 10f)
-        tracker.onScroll(40f)
-        assertFalse(tracker.expanded)
-        tracker.onScroll(-5f)
-        assertFalse(tracker.expanded)
-        tracker.onScroll(-8f)
-        assertTrue(tracker.expanded)
-    }
-
-    @Test
-    fun `a jitter that changes direction never flips the button`() {
-        val tracker = FabScrollTracker(threshold = 10f)
-        repeat(20) {
-            tracker.onScroll(4f)
-            tracker.onScroll(-4f)
+    fun `every view can be reached from the floating bar`() {
+        CalendarView.entries.forEach { current ->
+            val direct = viewBarEntries(current)
+            val held = direct.mapNotNull { viewBarAlternative(it) }
+            assertEquals(CalendarView.entries.toSet(), (direct + held).toSet())
         }
-        assertTrue(tracker.expanded)
-    }
-
-    @Test
-    fun `reset and zero scroll`() {
-        val tracker = FabScrollTracker(threshold = 10f)
-        tracker.onScroll(50f)
-        tracker.onScroll(0f)
-        assertFalse(tracker.expanded)
-        tracker.reset()
-        assertTrue(tracker.expanded)
     }
 
     @Test

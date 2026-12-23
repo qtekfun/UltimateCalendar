@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatecalendar.ui.MainActivity
+import com.qtekfun.ultimatecalendar.ui.components.VIEW_BAR_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import org.junit.After
 import org.junit.Before
@@ -137,8 +139,15 @@ abstract class FlowTest {
 
     /** The shell opens on the Week view: switches to the Agenda, which lists events as rows. */
     protected fun showAgenda() {
+        val tab = hasText("Agenda") and hasAnyAncestor(hasTestTag(VIEW_BAR_TAG))
+        val menu = hasContentDescription("Change view", substring = true)
+        // A phone has the views in the floating bar, a wide window in a menu of the header.
+        waitUntil { compose.onAllNodes(tab or menu).count() > 0 }
+        if (compose.onAllNodes(tab).count() > 0) {
+            compose.onNode(tab).performClick()
+            return
+        }
         // The shell keeps its view while the app is open: after an editor, it may be there already.
-        waitForDescribed("Change view", substring = true)
         if (compose.onAllNodes(hasContentDescription("Change view, now Agenda")).count() > 0) return
         clickDescribed("Change view, now Week")
         // The view menu is a popup; wide windows also show the views as tabs, with the same text.

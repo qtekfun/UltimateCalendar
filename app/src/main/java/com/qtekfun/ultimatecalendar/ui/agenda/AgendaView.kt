@@ -36,6 +36,7 @@ import com.qtekfun.ultimatecalendar.domain.detail.EventRef
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.ui.components.EmptyState
 import com.qtekfun.ultimatecalendar.ui.components.EventListSkeleton
+import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.shell.ShellActions
 import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
 import com.qtekfun.ultimatecalendar.ui.theme.rememberReduceMotion
@@ -87,6 +88,7 @@ fun AgendaScreen(
                 onLater = viewModel::later,
                 onNewEvent = actions.onNewEvent
             ),
+            contentPadding = PaddingValues(bottom = LocalFloatingBarSpace.current),
             selected = selected
         )
     }

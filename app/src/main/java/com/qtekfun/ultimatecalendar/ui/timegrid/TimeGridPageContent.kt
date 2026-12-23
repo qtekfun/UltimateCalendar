@@ -62,6 +62,7 @@ import com.qtekfun.ultimatecalendar.domain.timegrid.TimeScale
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimedBlock
 import com.qtekfun.ultimatecalendar.ui.components.DayBadge
 import com.qtekfun.ultimatecalendar.ui.components.DayBadgeState
+import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -226,6 +227,7 @@ private fun TimeGridBody(
             .onPlaced { ui.surface?.viewport = it }
             .pinchToZoom(LocalGridZoom.current, scroll)
             .verticalScroll(scroll)
+            .padding(bottom = LocalFloatingBarSpace.current)
     ) {
         HourLabels(metrics, Modifier.width(metrics.gutter).height(height))
         DaysArea(days.sideways, Modifier.weight(1f).height(height)) {

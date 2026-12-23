@@ -13,6 +13,7 @@ the notes of the tagged version.
 
 ### Changed
 - New look, the first step of a redesign: backgrounds tinted with your wallpaper instead of almost black, softer event colors with rounder corners, a new typeface and livelier motion. Pure black stays as the AMOLED option.
+- On phones, a floating bar switches between Agenda, Day, Week and Month in one tap, with the "+" button beside it. Hold Week for 3 days. The header is simpler, with the month in large type, and "Today" appears when you move away from today.
 
 ## [1.0.0-rc.8] - 2026-10-20
 

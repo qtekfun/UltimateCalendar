@@ -189,4 +189,23 @@ class ViewPeriodsTest {
         val day = LocalDate.parse("2026-03-11")
         assertThrows(IllegalArgumentException::class.java) { DateRange(day, day) }
     }
+
+    @Test
+    fun `today is shown when the period on screen has it, and in the agenda only on the day`() {
+        val monday = DayOfWeek.MONDAY
+        val today = LocalDate.of(2026, 10, 14)
+        fun shows(view: CalendarView, date: LocalDate) =
+            ViewPeriods.shows(view, date, today, monday)
+
+        assertTrue(shows(CalendarView.WEEK, LocalDate.of(2026, 10, 12)))
+        assertTrue(shows(CalendarView.WEEK, LocalDate.of(2026, 10, 18)))
+        assertFalse(shows(CalendarView.WEEK, LocalDate.of(2026, 10, 19)))
+        assertTrue(shows(CalendarView.THREE_DAYS, LocalDate.of(2026, 10, 12)))
+        assertFalse(shows(CalendarView.THREE_DAYS, LocalDate.of(2026, 10, 11)))
+        assertTrue(shows(CalendarView.MONTH, LocalDate.of(2026, 10, 1)))
+        assertFalse(shows(CalendarView.MONTH, LocalDate.of(2026, 11, 1)))
+        assertFalse(shows(CalendarView.DAY, LocalDate.of(2026, 10, 13)))
+        assertTrue(shows(CalendarView.AGENDA, today))
+        assertFalse(shows(CalendarView.AGENDA, LocalDate.of(2026, 10, 13)))
+    }
 }

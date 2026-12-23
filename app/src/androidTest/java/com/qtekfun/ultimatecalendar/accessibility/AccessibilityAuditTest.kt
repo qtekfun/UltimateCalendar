@@ -22,6 +22,7 @@ import com.qtekfun.ultimatecalendar.ui.components.DayBadgePreview
 import com.qtekfun.ultimatecalendar.ui.components.EmptyStatePreview
 import com.qtekfun.ultimatecalendar.ui.components.EventChipPreview
 import com.qtekfun.ultimatecalendar.ui.components.TodayButtonPreview
+import com.qtekfun.ultimatecalendar.ui.components.ViewBarPreview
 import com.qtekfun.ultimatecalendar.ui.detail.InvitationDetailPreview
 import com.qtekfun.ultimatecalendar.ui.editor.EditorTimedPreview
 import com.qtekfun.ultimatecalendar.ui.invitations.InvitationsContentPreview
@@ -86,6 +87,10 @@ class AccessibilityAuditTest {
     @Test fun topBar() = clean { CalendarTopBarPreview() }
 
     @Test fun topBarAtLargeFont() = clean(fontScale = LARGE) { CalendarTopBarPreview() }
+
+    @Test fun viewBar() = clean { ViewBarPreview() }
+
+    @Test fun viewBarAtLargeFont() = clean(fontScale = LARGE) { ViewBarPreview() }
 
     @Test fun createButton() = clean { CreateFabPreview() }
 
