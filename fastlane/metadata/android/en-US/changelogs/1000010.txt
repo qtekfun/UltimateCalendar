@@ -1,0 +1,4 @@
+The new look reaches the rest of the app.
+• Widgets: the Agenda widget shows each event as a card in its color, and invitations you have not answered are only outlined.
+• Settings and the first steps are clearer.
+• On tablets, the Month shows the events of the chosen day beside it.

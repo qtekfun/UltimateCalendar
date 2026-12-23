@@ -11,10 +11,17 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.10] - 2026-12-23
+
+The new look reaches widgets, settings and tablets.
+
 ### Changed
 - The widgets follow the new look: the Agenda widget shows each event as a card in its color, with invitations outlined, and both use softer tinted backgrounds.
 - Settings and the first-run steps have the new look too, and the steps already allowed stand out less than what is left to do.
 - On tablets, the Month shows the events of the chosen day beside the month instead of below.
+
+### Fixed
+- In the Agenda widget an invitation without an answer had a filled mark, like an accepted one. Now it is only outlined.
 
 ## [1.0.0-rc.9] - 2026-12-23
 

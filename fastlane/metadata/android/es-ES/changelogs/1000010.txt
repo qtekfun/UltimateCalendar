@@ -1,0 +1,4 @@
+El nuevo aspecto llega al resto de la app.
+• Widgets: el de Agenda muestra cada evento como una tarjeta de su color, y las invitaciones sin responder llevan solo el borde.
+• Ajustes y primeros pasos más claros.
+• En tablets, el Mes muestra al lado los eventos del día elegido.
