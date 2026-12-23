@@ -6,6 +6,8 @@
 <!-- The border of that card: an invitation not answered yet, or a "maybe". The code tints it. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
+    <!-- Written out: a tinted shape without a fill of its own is painted solid. -->
+    <solid android:color="#00000000" />
     <stroke
         android:width="2dp"
         android:color="#FFFFFFFF" />
