@@ -41,6 +41,7 @@ import com.qtekfun.ultimatecalendar.domain.settings.SettingsRules
 import com.qtekfun.ultimatecalendar.ui.account.AccountsSection
 import com.qtekfun.ultimatecalendar.ui.adaptive.ReadingPane
 import com.qtekfun.ultimatecalendar.ui.firstrun.LocalOpenWizard
+import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 
 /**
  * Settings (RF-10). The default calendar can be picked from the ones that accept events; the row
@@ -68,11 +69,11 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    containerColor = groupColors().background
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = groupColors().background
     ) { padding ->
         ReadingPane(Modifier.padding(padding)) {
             Column(

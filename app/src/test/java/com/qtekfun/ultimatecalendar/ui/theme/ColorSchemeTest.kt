@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.qtekfun.ultimatecalendar.data.settings.ThemeMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ColorSchemeTest {
@@ -37,10 +38,10 @@ class ColorSchemeTest {
     }
 
     @Test
-    fun `the dark wallpaper background is lifted off black and surfaces keep their order`() {
-        val scheme = scheme(ThemeOptions(), systemDark = true)
+    fun `the dark wallpaper surfaces are lifted off black, in order and with their tint`() {
+        val scheme = wallpaperDark.withSurfaces(PixelTones)
         val steps = listOf(
-            wallpaperDark.surface,
+            SystemSurface,
             scheme.surface,
             scheme.surfaceContainerLow,
             scheme.surfaceContainer,
@@ -49,6 +50,8 @@ class ColorSchemeTest {
         ).map { ColorMath.luminance(it.toArgb()) }
         assertEquals(steps.distinct().sorted(), steps)
         assertEquals(scheme.surface, scheme.background)
+        assertEquals(wallpaperDark.primary, scheme.primary)
+        assertTrue(scheme.surface.blue > scheme.surface.red)
     }
 
     @Test
@@ -70,6 +73,11 @@ class ColorSchemeTest {
     fun `amoled does nothing in light mode`() {
         val options = ThemeOptions(mode = ThemeMode.LIGHT, amoled = true)
         assertSame(wallpaperLight, scheme(options, systemDark = true))
+    }
+
+    private companion object {
+        /** The background Android 17 gives a dark app: almost black. */
+        val SystemSurface = Color(0xFF0D0E12)
     }
 
     private fun scheme(options: ThemeOptions, systemDark: Boolean) =

@@ -17,7 +17,7 @@ import com.qtekfun.ultimatecalendar.data.settings.ThemeMode
 
 /**
  * The color scheme for [options]. [dynamicLight] and [dynamicDark] are the wallpaper
- * colors (Android 12+), or null where they do not exist.
+ * colors (Android 12+), the dark ones on [withSurfaces], or null where they do not exist.
  */
 fun colorSchemeFor(
     options: ThemeOptions,
@@ -30,7 +30,7 @@ fun colorSchemeFor(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val dynamic = if (dark) dynamicDark?.lifted() else dynamicLight
+    val dynamic = if (dark) dynamicDark else dynamicLight
     val scheme =
         (if (options.dynamicColor) dynamic else null) ?: if (dark) DarkColors else LightColors
     return if (dark && options.amoled) scheme.toAmoled() else scheme
@@ -44,7 +44,11 @@ fun UltimateCalendarTheme(options: ThemeOptions = ThemeOptions(), content: @Comp
         options = options,
         systemDark = isSystemInDarkTheme(),
         dynamicLight = if (dynamic) dynamicLightColorScheme(context) else null,
-        dynamicDark = if (dynamic) dynamicDarkColorScheme(context) else null
+        dynamicDark = if (dynamic) {
+            dynamicDarkColorScheme(context).withSurfaces(neutralTonesOf(context))
+        } else {
+            null
+        }
     )
     CompositionLocalProvider(LocalCalendarTypography provides CalendarTypography()) {
         MaterialTheme(

@@ -36,6 +36,7 @@ import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.firstrun.PhoneMaker
 import com.qtekfun.ultimatecalendar.domain.firstrun.TestDelivery
 import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
+import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -49,11 +50,7 @@ internal fun StepSurface(done: Boolean = false, content: @Composable ColumnScope
     Surface(
         shape = CalendarShapes.card,
         // What is done steps back, so what is left stands out.
-        color = if (done) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
+        color = if (done) groupColors().settled else groupColors().card,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

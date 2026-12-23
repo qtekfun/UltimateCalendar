@@ -97,18 +97,3 @@ internal fun ColorScheme.toAmoled() = copy(
     surfaceContainerHighest = AmoledHighest,
     surfaceBright = AmoledHighest
 )
-
-/**
- * The dark wallpaper colors with every surface one step lighter: the system's own background is
- * so close to black that the wallpaper's tint is lost. Pure black is the AMOLED option.
- */
-internal fun ColorScheme.lifted() = copy(
-    background = surfaceContainerLow,
-    surface = surfaceContainerLow,
-    surfaceDim = surfaceContainerLow,
-    surfaceContainerLowest = surface,
-    surfaceContainerLow = surfaceContainer,
-    surfaceContainer = surfaceContainerHigh,
-    surfaceContainerHigh = surfaceContainerHighest,
-    surfaceContainerHighest = surfaceBright
-)
