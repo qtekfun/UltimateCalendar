@@ -15,11 +15,13 @@ import com.qtekfun.ultimatecalendar.sync.queue.ProcessResult
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -131,12 +133,21 @@ class SyncEngineTest {
 
     @Test
     fun `tells while a sync runs`() = runTest {
-        val engine = engine()
+        // Held until the start is seen: a quick sync could be over before anyone looked.
+        val hold = CompletableDeferred<Unit>()
+        val engine = engine(
+            SyncSource {
+                hold.await()
+                session
+            }
+        )
         assertEquals(false, engine.syncing.value)
         engine.syncing.test {
             assertEquals(false, awaitItem())
-            engine.sync()
+            val sync = launch { engine.sync() }
             assertEquals(true, awaitItem())
+            hold.complete(Unit)
+            sync.join()
             assertEquals(false, awaitItem())
         }
     }
