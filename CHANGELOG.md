@@ -16,6 +16,7 @@ the notes of the tagged version.
 - On phones, a floating bar switches between Agenda, Day, Week and Month in one tap, with the "+" button beside it. Hold Week for 3 days. The header is simpler, with the month in large type, and "Today" appears when you move away from today.
 - The Agenda groups the events of each day in cards and marks what is happening now and what starts within the hour.
 - The Month has soft rounded days without lines, and tapping a day lists its events below.
+- Day and Week are calmer: a softer grid, the current time in a pill and more room for titles. The Day view shows its week above, to jump to another day.
 
 ## [1.0.0-rc.8] - 2026-10-20
 

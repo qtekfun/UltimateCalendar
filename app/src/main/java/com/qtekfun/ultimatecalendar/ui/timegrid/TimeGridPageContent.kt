@@ -5,7 +5,6 @@ package com.qtekfun.ultimatecalendar.ui.timegrid
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,22 +27,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -55,15 +48,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
-import com.qtekfun.ultimatecalendar.domain.timegrid.AllDayLanes
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeGridLayout
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeGridPage
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeScale
-import com.qtekfun.ultimatecalendar.domain.timegrid.TimedBlock
 import com.qtekfun.ultimatecalendar.ui.components.DayBadge
 import com.qtekfun.ultimatecalendar.ui.components.DayBadgeState
 import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
-import java.time.LocalDate
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
+import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -75,7 +67,11 @@ private val LINE_WIDTH = 1.dp
 private val NOW_LINE_HEIGHT = 2.dp
 private val NOW_DOT = 10.dp
 private val LABEL_LIFT = 8.dp
-private val BLOCK_GAP = 1.dp
+private val BLOCK_GAP = 2.dp
+
+/** A block narrower than this only has room for its title. */
+private val NARROW_BLOCK = 88.dp
+private const val LINE_ALPHA = 0.6f
 
 /** What a page of the grid tells its owner. */
 internal data class GridCallbacks(
@@ -90,7 +86,9 @@ internal data class GridOptions(
     /** The number to show in the corner of the day headers, or null for none. */
     val weekNumber: Int? = null,
     /** Rows of the all-day strip before the rest hide behind "+N", or null to scroll them. */
-    val allDayRowLimit: Int? = null
+    val allDayRowLimit: Int? = null,
+    /** Whether the page names its days; the Day view has the week strip for that. */
+    val showDays: Boolean = true
 )
 
 /**
@@ -126,7 +124,7 @@ internal fun TimeGridPageContent(
         }
         Column {
             val days = DaysLayout(metrics, daysWidth, sideways)
-            DayHeaders(page, now, days, options.weekNumber)
+            if (options.showDays) DayHeaders(page, now, days, options.weekNumber)
             AllDayStripContent(ui, days, callbacks, options.allDayRowLimit)
             if (failed) {
                 Text(
@@ -224,12 +222,18 @@ private fun TimeGridBody(
     Row(
         Modifier
             .fillMaxWidth()
+            .padding(top = Spacing.xs)
+            .clip(CalendarShapes.sheet)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .onPlaced { ui.surface?.viewport = it }
             .pinchToZoom(LocalGridZoom.current, scroll)
             .verticalScroll(scroll)
             .padding(bottom = LocalFloatingBarSpace.current)
     ) {
-        HourLabels(metrics, Modifier.width(metrics.gutter).height(height))
+        Box(Modifier.width(metrics.gutter).height(height)) {
+            HourLabels(metrics, Modifier.fillMaxSize())
+            NowLabel(ui.page, now, metrics)
+        }
         DaysArea(days.sideways, Modifier.weight(1f).height(height)) {
             DayColumns(ui, now, metrics, callbacks, Modifier.width(days.width).height(height))
         }
@@ -251,6 +255,7 @@ private fun HourLabels(metrics: GridMetrics, modifier: Modifier) {
                     .width(metrics.gutter)
                     .padding(end = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 textAlign = TextAlign.End
             )
@@ -267,7 +272,7 @@ private fun DayColumns(
     modifier: Modifier
 ) {
     val page = ui.page
-    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = LINE_ALPHA)
     val scale = metrics.scale
     val dayCount = page.days.size
     BoxWithConstraints(
@@ -305,11 +310,12 @@ private fun DayColumns(
                     )
                     .size(
                         columnWidth * block.span - BLOCK_GAP,
-                        scale.heightOf(block.startMinute, block.endMinute, minHeight).dp
+                        scale.heightOf(block.startMinute, block.endMinute, minHeight).dp - BLOCK_GAP
                     )
                     .zIndex(if (isGhost) 1f else 0f)
                     .semantics { customActions = actions },
-                lifted = isGhost
+                lifted = isGhost,
+                narrow = columnWidth * block.span < NARROW_BLOCK
             )
         }
         NowLine(page, now, scale, dayWidth)
@@ -323,9 +329,38 @@ private fun DrawScope.drawGridLines(scale: TimeScale, dayCount: Int, color: Colo
         val y = scale.offsetOf(hour * TimeScale.MINUTES_PER_HOUR).dp.toPx()
         drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
     }
-    for (day in 0 until dayCount) {
+    // One day needs no sides.
+    for (day in 1 until dayCount) {
         val x = size.width * day / dayCount
         drawLine(color, Offset(x, 0f), Offset(x, size.height), stroke)
+    }
+}
+
+/** The current time in a pill among the hour labels, if today is on the page. */
+@Composable
+private fun NowLabel(page: TimeGridPage, now: GridNow, metrics: GridMetrics) {
+    if (TimeGridLayout.dateOf(now.instant, now.zone) !in page.days) return
+    val minute = TimeGridLayout.minuteOfDay(now.instant, now.zone)
+    val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        .withLocale(LocalLocale.current.platformLocale)
+    Box(
+        Modifier
+            .offset(y = metrics.scale.offsetOf(minute).dp - LABEL_LIFT - Spacing.xxs)
+            .width(metrics.gutter)
+            // The line across the day already says the time.
+            .clearAndSetSemantics {},
+        Alignment.CenterEnd
+    ) {
+        Text(
+            now.instant.atZone(now.zone).format(format),
+            Modifier
+                .background(MaterialTheme.colorScheme.error, CircleShape)
+                .padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onError,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 

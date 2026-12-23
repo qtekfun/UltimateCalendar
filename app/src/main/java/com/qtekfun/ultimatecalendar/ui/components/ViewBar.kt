@@ -55,7 +55,7 @@ const val VIEW_BAR_TAG = "viewBar"
 
 /** Above this font size the four names do not fit beside each other: the bar shows icons. */
 private const val ICONS_FROM_FONT_SCALE = 1.2f
-private const val SELECTED_WEIGHT = 1.35f
+private const val SELECTED_WEIGHT = 1.2f
 
 /**
  * The room the floating bar takes at the bottom of the window. Views draw behind the bar and

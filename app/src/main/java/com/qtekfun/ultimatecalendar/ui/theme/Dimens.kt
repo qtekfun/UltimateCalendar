@@ -38,6 +38,9 @@ object Dimens {
 
     val chipBorder = 1.5.dp
 
+    /** The buttons that answer an invitation. */
+    val answerButton = 56.dp
+
     /** The ring of the event that is open in the other pane. */
     val selectedBorder = 3.dp
 
@@ -83,7 +86,13 @@ object CalendarShapes {
     /** An event in a cell of the month, one line tall. */
     val smallEventCorner = 6.dp
     val eventChip = RoundedCornerShape(eventCorner)
+
+    /** An event in the grid when several days share the width. */
+    val narrowEvent = RoundedCornerShape(8.dp)
     val card = RoundedCornerShape(24.dp)
+
+    /** The colored head of an event. */
+    val hero = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
 
     /** The outer and inner corners of the events of a day, stacked as one group. */
     val groupCorner = 24.dp
