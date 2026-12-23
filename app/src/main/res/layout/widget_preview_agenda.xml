@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_today"
-        android:textColor="#FF006B5D"
+        android:textColor="@color/widget_preview_accent"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -24,12 +24,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/widget_event_fill"
-        android:backgroundTint="#FFC8DEF3"
+        android:backgroundTint="@color/widget_preview_blue"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
         android:singleLine="true"
         android:text="@string/widget_preview_event_1"
-        android:textColor="#FF0B3468"
+        android:textColor="@color/widget_preview_on_blue"
         android:textSize="13sp" />
 
     <TextView
@@ -37,12 +37,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/widget_event_fill"
-        android:backgroundTint="#FFC6E2D2"
+        android:backgroundTint="@color/widget_preview_green"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
         android:singleLine="true"
         android:text="@string/widget_preview_event_2"
-        android:textColor="#FF0A3A1F"
+        android:textColor="@color/widget_preview_on_green"
         android:textSize="13sp" />
 
     <TextView
@@ -50,11 +50,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/widget_event_fill"
-        android:backgroundTint="#FFEDCCD8"
+        android:backgroundTint="@color/widget_preview_pink"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
         android:singleLine="true"
         android:text="@string/widget_preview_event_3"
-        android:textColor="#FF5E0A2A"
+        android:textColor="@color/widget_preview_on_pink"
         android:textSize="13sp" />
 </LinearLayout>
