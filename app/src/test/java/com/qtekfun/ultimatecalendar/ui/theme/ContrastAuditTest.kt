@@ -4,6 +4,7 @@
 package com.qtekfun.ultimatecalendar.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.abs
@@ -20,7 +21,8 @@ class ContrastAuditTest {
     private val schemes: Map<String, ColorScheme> = mapOf(
         "light" to LightColors,
         "dark" to DarkColors,
-        "amoled" to DarkColors.toAmoled()
+        "amoled" to DarkColors.toAmoled(),
+        "lifted" to darkColorScheme().lifted()
     )
 
     /** Hue every 30 degrees, three saturations, seven lightnesses, plus grays. */

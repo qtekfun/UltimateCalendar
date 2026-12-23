@@ -326,3 +326,9 @@ Finding by the author (Google account, answering mostly from the notification): 
 - Kotlin stays at 2.4.21. With 2.5.0 the last branch of an exhaustive `when` on a sealed type compiles to a check whose other side no test can reach, and Kover 0.9.11 counts it: branch coverage of the critical packages drops from 100 % to 97.25 %. Hilt 2.61 also rejects Kotlin 2.5 classes unless `kotlin-metadata-jvm` is forced. Try again when both support it.
 - `compileSdk` is 37.1, which Compose 1.13 requires. `targetSdk` and `minSdk` do not change.
 - The backup passphrase fields hold their text with `remember`, not `rememberTextFieldState`: the latter would write the passphrase to the saved instance state.
+
+### Expressive redesign (from 2026-12-23, PLAN phase 8)
+Decision of the author: the interface keeps Google Calendar's structure but moves to Material 3 Expressive, as the Pixel apps, because it looked too serious and too black.
+- **Surfaces (T43):** the fallback palette comes from the teal of the icon and defines every surface role. The dark wallpaper colors are lifted one step (`ColorScheme.lifted`), since the system's own background is almost black; pure black is only the AMOLED option.
+- **Events (T43):** the fill is a soft tone of the calendar's color and the text a strong tone of the same hue (the other way round in dark). The outline of pending, the border of "maybe" and the strike-through of declined stay. `ContrastAuditTest` covers every state, also over lifted surfaces.
+- **Typeface (T43):** `calendar_sans.ttf` is a subset of Google Sans Flex (SIL OFL 1.1, approved by the author): Latin, Greek and Cyrillic, axes weight and roundness, 209 KB instead of 3.9 MB. It has another name because "Google Sans" is a trademark. The license is in `assets/licenses/`. Other scripts use the system's font.

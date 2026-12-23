@@ -44,16 +44,44 @@ data class EventChipColors(
     val strikeThrough: Boolean
 )
 
-private const val DARK_TONE = 0.42f
-private const val TENTATIVE_TINT_LIGHT = 0.78f
-private const val TENTATIVE_TINT_DARK = 0.62f
+/** How far a fill moves from the calendar's color to the surface: more is paler. */
+private const val SOLID_TINT_LIGHT = 0.8f
+private const val TENTATIVE_TINT_LIGHT = 0.9f
+private const val SOLID_TINT_DARK = 0.45f
+private const val TENTATIVE_TINT_DARK = 0.7f
+
+/** How far the text moves from the calendar's color to black (light theme) or white (dark). */
+private const val INK_LIGHT = 0.55f
+private const val INK_DARK = 0.82f
+private const val FILL_STEPS = 20
 private const val DARK_SURFACE_LUMINANCE = 0.5
+private const val BLACK = 0xFF000000.toInt()
+private const val WHITE = 0xFFFFFFFF.toInt()
+
+/** A fill and the text on it, both of the same hue. */
+private data class Tone(val fill: Int, val ink: Int)
+
+/** A pastel of [color] with dark text of its hue. */
+private fun lightTone(color: Int, surface: Int, tint: Float): Tone {
+    val fill = ColorMath.blend(color, surface, tint)
+    return Tone(fill, ColorMath.ensureContrast(ColorMath.blend(color, BLACK, INK_LIGHT), fill))
+}
+
+/** A deep tone of [color] with pale text of its hue: bright colors sink until the text reads. */
+private fun darkTone(color: Int, surface: Int, tint: Float): Tone {
+    val ink = ColorMath.blend(color, WHITE, INK_DARK)
+    val fill = (0..FILL_STEPS)
+        .asSequence()
+        .map { step -> ColorMath.blend(color, surface, tint + (1 - tint) * step / FILL_STEPS) }
+        .firstOrNull { ColorMath.contrast(ink, it) >= ColorMath.TEXT_CONTRAST }
+    return Tone(fill ?: surface, ink)
+}
 
 /**
  * The chip colors for an event of [color] (ARGB, the event's or its calendar's) on a screen of
- * [surface] with [onSurface] text. Pure, so contrast is unit tested: text always reaches AA and
- * borders reach 3:1 against the surface. In the dark theme solid fills are toned down toward the
- * surface so they do not glare, as Google Calendar does.
+ * [surface] with [onSurface] text. Fills are soft tones of the color and text is a strong tone of
+ * the same hue. Pure, so contrast is unit tested: text always reaches AA and borders reach 3:1
+ * against the surface.
  */
 @Suppress("LongParameterList")
 fun eventChipColors(
@@ -67,14 +95,21 @@ fun eventChipColors(
     val border = ColorMath.ensureContrast(color, surface, ColorMath.GRAPHIC_CONTRAST)
     return when (display) {
         EventDisplay.CONFIRMED -> {
-            val fill = if (dark) ColorMath.blend(color, surface, DARK_TONE) else color
-            EventChipColors(Color(fill), Color(ColorMath.onColor(fill)), null, false)
+            val tone = if (dark) {
+                darkTone(color, surface, SOLID_TINT_DARK)
+            } else {
+                lightTone(color, surface, SOLID_TINT_LIGHT)
+            }
+            EventChipColors(Color(tone.fill), Color(tone.ink), null, false)
         }
 
         EventDisplay.TENTATIVE -> {
-            val tint = if (dark) TENTATIVE_TINT_DARK else TENTATIVE_TINT_LIGHT
-            val fill = ColorMath.blend(color, surface, tint)
-            EventChipColors(Color(fill), Color(ColorMath.onColor(fill)), Color(border), false)
+            val tone = if (dark) {
+                darkTone(color, surface, TENTATIVE_TINT_DARK)
+            } else {
+                lightTone(color, surface, TENTATIVE_TINT_LIGHT)
+            }
+            EventChipColors(Color(tone.fill), Color(tone.ink), Color(border), false)
         }
 
         EventDisplay.PENDING ->

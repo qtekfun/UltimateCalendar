@@ -6,6 +6,7 @@ package com.qtekfun.ultimatecalendar.ui.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.qtekfun.ultimatecalendar.data.settings.ThemeMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
@@ -32,7 +33,22 @@ class ColorSchemeTest {
     @Test
     fun `wallpaper colors are used when enabled and available`() {
         assertSame(wallpaperLight, scheme(ThemeOptions(), systemDark = false))
-        assertSame(wallpaperDark, scheme(ThemeOptions(), systemDark = true))
+        assertEquals(wallpaperDark.primary, scheme(ThemeOptions(), systemDark = true).primary)
+    }
+
+    @Test
+    fun `the dark wallpaper background is lifted off black and surfaces keep their order`() {
+        val scheme = scheme(ThemeOptions(), systemDark = true)
+        val steps = listOf(
+            wallpaperDark.surface,
+            scheme.surface,
+            scheme.surfaceContainerLow,
+            scheme.surfaceContainer,
+            scheme.surfaceContainerHigh,
+            scheme.surfaceContainerHighest
+        ).map { ColorMath.luminance(it.toArgb()) }
+        assertEquals(steps.distinct().sorted(), steps)
+        assertEquals(scheme.surface, scheme.background)
     }
 
     @Test

@@ -11,6 +11,9 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+### Changed
+- New look, the first step of a redesign: backgrounds tinted with your wallpaper instead of almost black, softer event colors with rounder corners, a new typeface and livelier motion. Pure black stays as the AMOLED option.
+
 ## [1.0.0-rc.8] - 2026-10-20
 
 Sync right away once the local network is allowed.

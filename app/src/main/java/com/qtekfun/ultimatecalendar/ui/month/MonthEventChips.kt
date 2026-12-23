@@ -37,6 +37,7 @@ import com.qtekfun.ultimatecalendar.domain.month.MonthBar
 import com.qtekfun.ultimatecalendar.domain.month.MonthBarStyle
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenTimeOf
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.ColorMath
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
@@ -47,7 +48,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val CORNER = 4.dp
+private val CORNER = CalendarShapes.smallEventCorner
 private val CHIP_DOT = 6.dp
 private val DOT_RING = 1.dp
 

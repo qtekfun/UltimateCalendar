@@ -39,4 +39,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Releases: [RELEASING.md](RELEASING.md). 
 
 ## License
 
-[GPL-3.0-or-later](LICENSE).
+[GPL-3.0-or-later](LICENSE). The typeface is a modified subset of Google Sans Flex under the [SIL Open Font License 1.1](app/src/main/assets/licenses/calendar_sans.txt); this project is not affiliated with Google.
