@@ -11,6 +11,18 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+Color also on phones whose dark theme is almost black.
+
+### Changed
+- Day, 3 days and Week open near the current hour when they show today, instead of always at 7:00.
+- The previews in the widget picker follow the wallpaper and the dark theme, and the Month one shows a month.
+
+### Fixed
+- With the wallpaper colors, the dark theme was almost black on recent Android versions. It now uses the wallpaper's own dark tones.
+- In the dark theme, the cards of settings and the first-run steps were darker than the background. Now they stand out from it.
+- In the Week, a title with room for one line ended in a hyphen.
+- The text of the short lines in the event detail was not centered in its card.
+
 ## [1.0.0-rc.10] - 2026-12-23
 
 The new look reaches widgets, settings and tablets.
