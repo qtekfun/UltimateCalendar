@@ -21,6 +21,7 @@ Color also on phones whose dark theme is almost black.
 - With the wallpaper colors, the dark theme was almost black on recent Android versions. It now uses the wallpaper's own dark tones.
 - In the dark theme, the cards of settings and the first-run steps were darker than the background. Now they stand out from it.
 - In the Week, a title with room for one line ended in a hyphen.
+- The first-run test reminder kept saying it was scheduled after it had arrived.
 - The text of the short lines in the event detail was not centered in its card.
 
 ## [1.0.0-rc.10] - 2026-12-23
