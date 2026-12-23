@@ -7,10 +7,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RemoteViews
+import android.widget.TextView
 import androidx.core.graphics.createBitmap
+import androidx.core.view.children
 import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.agenda.AgendaEntry
@@ -105,10 +108,17 @@ class WidgetPictures(private val context: Context, private val zone: ZoneId) {
             build().apply {
                 measure(exactly, exactly)
                 layout(0, 0, side, side)
+                settleTexts(this)
                 draw(Canvas(image))
             }
         }
         return image
+    }
+
+    /** A centered line of text finds its place just before the first frame, which never comes here. */
+    private fun settleTexts(view: View) {
+        if (view is TextView) view.onPreDraw()
+        if (view is ViewGroup) view.children.forEach(::settleTexts)
     }
 
     private companion object {

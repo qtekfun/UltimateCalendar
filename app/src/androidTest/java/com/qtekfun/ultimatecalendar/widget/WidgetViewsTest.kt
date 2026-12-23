@@ -4,6 +4,8 @@
 package com.qtekfun.ultimatecalendar.widget
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
 import android.view.ViewGroup
@@ -196,6 +198,32 @@ class WidgetViewsTest {
         assertTrue(struck(row(AttendeeStatus.DECLINED)))
         assertFalse(visible(row(AttendeeStatus.DECLINED), R.id.event_fill))
         assertFalse(struck(row(null)))
+    }
+
+    @Test
+    fun anUnansweredInvitationIsOnlyABorderAndNotFilledWithItsColor() {
+        val entry = AgendaEntry(
+            instance("Standup", AttendeeStatus.NEEDS_ACTION),
+            AgendaSlot.Span(
+                Instant.parse("2026-10-06T14:00:00Z"),
+                Instant.parse("2026-10-06T15:00:00Z")
+            ),
+            0xFF2E7D32.toInt(),
+            null
+        )
+        val view =
+            apply(AgendaWidgetViews.event(context, AgendaWidgetRow.Event(entry), light, formats))
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(WIDGET_PX, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        val image =
+            Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(image))
+
+        // Inside the card, to the right of its short texts.
+        assertEquals(light.background, image.getPixel(view.width * 3 / 4, view.height / 2))
     }
 
     @Test
