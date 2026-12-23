@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,9 +63,7 @@ import java.time.format.TextStyle
 
 private const val HOURS_PER_DAY = 24
 private val LINE_WIDTH = 1.dp
-private val NOW_LINE_HEIGHT = 2.dp
-private val NOW_DOT = 10.dp
-private val LABEL_LIFT = 8.dp
+internal val LABEL_LIFT = 8.dp
 private val BLOCK_GAP = 2.dp
 
 /** A block narrower than this only has room for its title. */
@@ -231,7 +228,7 @@ private fun TimeGridBody(
             .padding(bottom = LocalFloatingBarSpace.current)
     ) {
         Box(Modifier.width(metrics.gutter).height(height)) {
-            HourLabels(metrics, Modifier.fillMaxSize())
+            HourLabels(metrics, nowMinute(ui.page, now), Modifier.fillMaxSize())
             NowLabel(ui.page, now, metrics)
         }
         DaysArea(days.sideways, Modifier.weight(1f).height(height)) {
@@ -241,13 +238,17 @@ private fun TimeGridBody(
 }
 
 @Composable
-private fun HourLabels(metrics: GridMetrics, modifier: Modifier) {
+private fun HourLabels(metrics: GridMetrics, nowMinute: Int?, modifier: Modifier) {
     val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
         .withLocale(LocalLocale.current.platformLocale)
     Box(modifier) {
         // The label of an hour sits on its line: the first hour (midnight) needs none.
         for (hour in 1 until HOURS_PER_DAY) {
-            val top = metrics.scale.offsetOf(hour * TimeScale.MINUTES_PER_HOUR).dp - LABEL_LIFT
+            val line = metrics.scale.offsetOf(hour * TimeScale.MINUTES_PER_HOUR).dp
+            // The pill of the current time would half cover it.
+            val pill = nowMinute?.let { metrics.scale.offsetOf(it).dp }
+            if (pill != null && maxOf(line - pill, pill - line) < LABEL_LIFT * 2) continue
+            val top = line - LABEL_LIFT
             Text(
                 LocalTime.of(hour, 0).format(format),
                 Modifier
@@ -299,8 +300,11 @@ private fun DayColumns(
             val columnWidth = dayWidth / block.columns
             val isGhost = block in lifted
             val actions = moveActions(block.instance, ui, now.zone)
+            val height =
+                scale.heightOf(block.startMinute, block.endMinute, minHeight).dp - BLOCK_GAP
             TimedEventBlock(
                 block,
+                BlockRoom(height, narrow = columnWidth * block.span < NARROW_BLOCK),
                 now.zone,
                 callbacks.onOpenEvent,
                 Modifier
@@ -308,14 +312,10 @@ private fun DayColumns(
                         dayWidth * block.dayIndex + columnWidth * block.column,
                         scale.offsetOf(block.startMinute).dp
                     )
-                    .size(
-                        columnWidth * block.span - BLOCK_GAP,
-                        scale.heightOf(block.startMinute, block.endMinute, minHeight).dp - BLOCK_GAP
-                    )
+                    .size(columnWidth * block.span - BLOCK_GAP, height)
                     .zIndex(if (isGhost) 1f else 0f)
                     .semantics { customActions = actions },
-                lifted = isGhost,
-                narrow = columnWidth * block.span < NARROW_BLOCK
+                lifted = isGhost
             )
         }
         NowLine(page, now, scale, dayWidth)
@@ -333,57 +333,5 @@ private fun DrawScope.drawGridLines(scale: TimeScale, dayCount: Int, color: Colo
     for (day in 1 until dayCount) {
         val x = size.width * day / dayCount
         drawLine(color, Offset(x, 0f), Offset(x, size.height), stroke)
-    }
-}
-
-/** The current time in a pill among the hour labels, if today is on the page. */
-@Composable
-private fun NowLabel(page: TimeGridPage, now: GridNow, metrics: GridMetrics) {
-    if (TimeGridLayout.dateOf(now.instant, now.zone) !in page.days) return
-    val minute = TimeGridLayout.minuteOfDay(now.instant, now.zone)
-    val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-        .withLocale(LocalLocale.current.platformLocale)
-    Box(
-        Modifier
-            .offset(y = metrics.scale.offsetOf(minute).dp - LABEL_LIFT - Spacing.xxs)
-            .width(metrics.gutter)
-            // The line across the day already says the time.
-            .clearAndSetSemantics {},
-        Alignment.CenterEnd
-    ) {
-        Text(
-            now.instant.atZone(now.zone).format(format),
-            Modifier
-                .background(MaterialTheme.colorScheme.error, CircleShape)
-                .padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onError,
-            maxLines = 1,
-            softWrap = false
-        )
-    }
-}
-
-/** The line of the current minute across today's column, if today is on the page. */
-@Composable
-private fun NowLine(page: TimeGridPage, now: GridNow, scale: TimeScale, dayWidth: Dp) {
-    val index = page.days.indexOf(TimeGridLayout.dateOf(now.instant, now.zone))
-    if (index < 0) return
-    val minute = TimeGridLayout.minuteOfDay(now.instant, now.zone)
-    val time = now.instant.atZone(now.zone).format(
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            .withLocale(LocalLocale.current.platformLocale)
-    )
-    val description = stringResource(R.string.timegrid_now, time)
-    val color = MaterialTheme.colorScheme.error
-    Row(
-        Modifier
-            .offset(dayWidth * index, scale.offsetOf(minute).dp - NOW_DOT / 2)
-            .width(dayWidth)
-            .semantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Spacer(Modifier.size(NOW_DOT).background(color, CircleShape))
-        Spacer(Modifier.weight(1f).height(NOW_LINE_HEIGHT).background(color))
     }
 }

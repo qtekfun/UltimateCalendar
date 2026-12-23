@@ -38,6 +38,9 @@ class DemoWeek(private val monday: LocalDate, private val spanish: Boolean) {
     /** An event near the top of every view, to know that one has loaded. */
     val earlyTitle = t("1:1 with Sam", "1:1 con Sam")
 
+    /** An event the month always has room for: in the busy week others hide behind "+N". */
+    val tripTitle = t("Trip to Lisbon", "Viaje a Lisboa")
+
     /** Titles of the two invitations, in the order they are loaded. */
     val firstInvitationTitle = t("Roadmap workshop", "Taller de hoja de ruta")
     val secondInvitationTitle = t("Board game night", "Noche de juegos de mesa")
@@ -150,7 +153,7 @@ class DemoWeek(private val monday: LocalDate, private val spanish: Boolean) {
         DemoEvent(WORK, t("Retrospective", "Retrospectiva"), at(4, 16), 60),
         DemoEvent(
             TRIPS,
-            t("Trip to Lisbon", "Viaje a Lisboa"),
+            tripTitle,
             allDay = monday.plusDays(TRIP_START_DAY),
             days = TRIP_DAYS
         )

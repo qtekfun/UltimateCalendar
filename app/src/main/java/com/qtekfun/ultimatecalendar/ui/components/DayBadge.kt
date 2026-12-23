@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,6 +38,9 @@ import com.qtekfun.ultimatecalendar.ui.theme.calendarType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * The day-of-month number in a circle, or a scalloped shape for today. With [onClick] the whole
@@ -101,7 +102,7 @@ fun DayBadge(
                 // Painted, not clipped: a clip to this outline leaves jagged edges.
                 .background(
                     fill,
-                    if (state == DayBadgeState.TODAY) todayShape() else CircleShape
+                    if (state == DayBadgeState.TODAY) TodayShape else CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -114,10 +115,22 @@ fun DayBadge(
     }
 }
 
-/** Today stands out by its outline too, not only by its color. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun todayShape(): Shape = MaterialShapes.Cookie9Sided.toShape()
+/** Today stands out by its outline too, not only by its color: a circle with soft waves. */
+internal val TodayShape: Shape = GenericShape { size, _ ->
+    val radius = size.minDimension / 2
+    for (step in 0 until WAVE_STEPS) {
+        val angle = 2 * PI * step / WAVE_STEPS
+        val reach = radius * (1 - WAVE_DEPTH * (1 - cos(angle * WAVES)))
+        val x = (size.width / 2 + reach * sin(angle)).toFloat()
+        val y = (size.height / 2 - reach * cos(angle)).toFloat()
+        if (step == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+private const val WAVES = 9
+private const val WAVE_DEPTH = 0.045
+private const val WAVE_STEPS = 360
 
 private const val DIMMED_ALPHA = 0.8f
 

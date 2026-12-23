@@ -21,14 +21,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.accessibility.SpokenTime
@@ -51,6 +50,9 @@ import java.util.Locale
 private val OUTLINE_WIDTH = 2.dp
 private val BAR_MARGIN = 8.dp
 private val LIFT = 8.dp
+internal val BLOCK_PADDING = 4.dp
+private val NARROW_PADDING = 4.dp
+private val WIDE_PADDING = 12.dp
 private val HANDLE_WIDTH = 24.dp
 private val HANDLE_HEIGHT = 4.dp
 private val HANDLE_INSET = 3.dp
@@ -107,14 +109,17 @@ private fun ownZoneTag(time: EventTime.Timed, ownZone: ZoneId): String {
     return clock.format(timeFormat()) + " " + clock.format(DateTimeFormatter.ofPattern("z", locale))
 }
 
+/** How much of an event fits in its block, from the block's own size. */
+internal data class BlockRoom(val height: Dp, val narrow: Boolean)
+
 @Composable
 internal fun TimedEventBlock(
     block: TimedBlock,
+    room: BlockRoom,
     zone: ZoneId,
     onClick: (EventInstance) -> Unit,
     modifier: Modifier = Modifier,
-    lifted: Boolean = false,
-    narrow: Boolean = false
+    lifted: Boolean = false
 ) {
     val paint = eventPaint(block.color, block.instance.selfStatus)
     val time = block.instance.time as EventTime.Timed
@@ -128,7 +133,7 @@ internal fun TimedEventBlock(
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = description }
             .clickable(onClickLabel = detailLabel) { onClick(block.instance) },
-        shape = if (narrow) CalendarShapes.narrowEvent else CalendarShapes.eventChip,
+        shape = if (room.narrow) CalendarShapes.narrowEvent else CalendarShapes.eventChip,
         color = paint.fill,
         contentColor = paint.text,
         border = paint.border,
@@ -138,52 +143,31 @@ internal fun TimedEventBlock(
             Modifier
                 .fillMaxSize()
                 .then(if (lifted) Modifier.dragHandle(paint.text) else Modifier)
-                .padding(horizontal = if (narrow) 4.dp else 12.dp, vertical = 4.dp)
+                .padding(
+                    horizontal = if (room.narrow) NARROW_PADDING else WIDE_PADDING,
+                    vertical = BLOCK_PADDING
+                )
         ) {
-            if (narrow) {
-                NarrowTitle(block.instance, paint)
-                return@Column
-            }
-            Text(
-                block.instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
-                style = MaterialTheme.calendarType.eventTitle,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textDecoration = strike(paint)
-            )
             val (from, to) = timeRange(time, zone)
-            Text(
-                "$from - $to",
-                style = MaterialTheme.calendarType.eventDetail,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDecoration = strike(paint)
-            )
-            block.otherZone?.let {
-                Text(
-                    ownZoneTag(time, it),
-                    style = MaterialTheme.calendarType.eventDetail,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+            val style = MaterialTheme.calendarType
+            // Title and time one over the other need this much; less, and they share a line.
+            val twoLines = with(LocalDensity.current) {
+                style.eventTitle.lineHeight.toDp() + style.eventDetail.lineHeight.toDp()
+            } + BLOCK_PADDING * 2
+            when {
+                room.narrow -> NarrowTitle(block.instance, paint, room.height)
+
+                room.height < twoLines -> OneLine(block.instance, from, paint)
+
+                else -> TitleAndTime(
+                    block.instance,
+                    "$from – $to",
+                    block.otherZone?.let { ownZoneTag(time, it) },
+                    paint
                 )
             }
         }
     }
-}
-
-/** The title alone, as many lines as the block has: beside other days a time would never fit. */
-@Composable
-private fun NarrowTitle(instance: EventInstance, paint: EventPaint) {
-    Text(
-        instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
-        style = MaterialTheme.calendarType.eventDetail.copy(
-            fontWeight = FontWeight.SemiBold,
-            hyphens = Hyphens.Auto,
-            lineBreak = LineBreak.Paragraph
-        ),
-        overflow = TextOverflow.Clip,
-        textDecoration = strike(paint)
-    )
 }
 
 @Composable
@@ -224,4 +208,4 @@ internal fun AllDayEventBar(
     }
 }
 
-private fun strike(paint: EventPaint) = if (paint.strike) TextDecoration.LineThrough else null
+internal fun strike(paint: EventPaint) = if (paint.strike) TextDecoration.LineThrough else null
