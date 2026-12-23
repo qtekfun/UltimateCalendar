@@ -11,11 +11,13 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.detail.EventRef
 import com.qtekfun.ultimatecalendar.ui.adaptive.ReadingPane
 import com.qtekfun.ultimatecalendar.ui.components.EmptyState
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 
 /**
@@ -40,7 +42,10 @@ fun AgendaMasterDetail(
                     body = stringResource(R.string.agenda_pick_body)
                 )
             } else {
-                ReadingPane { detail(selected) }
+                ReadingPane {
+                    // The colored head is round above too: nothing continues it here.
+                    Box(Modifier.clip(CalendarShapes.sheet)) { detail(selected) }
+                }
             }
         }
     }

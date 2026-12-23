@@ -14,13 +14,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -66,7 +66,10 @@ fun SettingsScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -119,14 +122,14 @@ private fun AppearanceSection(settings: AppSettings, viewModel: SettingsViewMode
             ThemeMode.entries,
             { themeName(it) }
         ) { picked -> viewModel.update { it.copy(theme = picked) } }
-        HorizontalDivider()
+        RowGap()
         SwitchRow(
             stringResource(R.string.settings_amoled),
             stringResource(R.string.settings_amoled_hint),
             settings.amoled
         ) { on -> viewModel.update { it.copy(amoled = on) } }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            HorizontalDivider()
+            RowGap()
             SwitchRow(
                 stringResource(R.string.settings_dynamic_color),
                 null,
@@ -149,7 +152,7 @@ private fun CalendarSection(
             FirstDayOfWeek.entries,
             { firstDayName(it) }
         ) { picked -> viewModel.update { it.copy(firstDayOfWeek = picked) } }
-        HorizontalDivider()
+        RowGap()
         ChoiceRow(
             stringResource(R.string.settings_initial_view),
             viewName(settings.initialView),
@@ -158,7 +161,7 @@ private fun CalendarSection(
         ) { picked -> viewModel.update { it.copy(initialView = picked) } }
         val writable = calendars.filter { it.access.canCreate }
         if (writable.isNotEmpty()) {
-            HorizontalDivider()
+            RowGap()
             val auto = stringResource(R.string.settings_default_calendar_auto)
             ChoiceRow(
                 stringResource(R.string.settings_default_calendar),
@@ -167,7 +170,7 @@ private fun CalendarSection(
                 { it?.displayName ?: auto }
             ) { picked -> viewModel.update { it.copy(defaultCalendar = picked?.id) } }
         }
-        HorizontalDivider()
+        RowGap()
         ChoiceRow(
             stringResource(R.string.settings_default_duration),
             durationName(settings.defaultDurationMinutes),
@@ -184,19 +187,19 @@ private fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel
             stringResource(R.string.settings_default_reminders),
             settings.defaultReminders
         ) { offsets -> viewModel.update { it.copy(defaultReminders = offsets) } }
-        HorizontalDivider()
+        RowGap()
         RemindersEditor(
             stringResource(R.string.settings_default_all_day_reminders),
             settings.defaultAllDayReminders
         ) { offsets -> viewModel.update { it.copy(defaultAllDayReminders = offsets) } }
-        HorizontalDivider()
+        RowGap()
         ChoiceRow(
             stringResource(R.string.settings_all_day_time),
             timeOfDayName(settings.allDayMinute),
             SettingsRules.ALL_DAY_TIME_CHOICES,
             { timeOfDayName(it) }
         ) { picked -> viewModel.update { it.copy(allDayMinute = picked) } }
-        HorizontalDivider()
+        RowGap()
         ChoiceRow(
             stringResource(R.string.settings_missed_window),
             missedWindowName(settings.missedWindowHours),
@@ -204,13 +207,13 @@ private fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel
             { missedWindowName(it) },
             hint = stringResource(R.string.settings_missed_window_hint)
         ) { picked -> viewModel.update { it.copy(missedWindowHours = picked) } }
-        HorizontalDivider()
+        RowGap()
         SwitchRow(
             stringResource(R.string.settings_alarm_mode),
             stringResource(R.string.settings_alarm_mode_hint),
             settings.alarmClock
         ) { on -> viewModel.update { it.copy(alarmClock = on) } }
-        HorizontalDivider()
+        RowGap()
         SwitchRow(
             stringResource(R.string.settings_robust_mode),
             stringResource(R.string.settings_robust_mode_hint),
@@ -228,19 +231,19 @@ private fun InvitationsSection(settings: AppSettings, viewModel: SettingsViewMod
             InviteCheckInterval.entries,
             { inviteCheckName(it) }
         ) { picked -> viewModel.update { it.copy(inviteCheck = picked) } }
-        HorizontalDivider()
+        RowGap()
         SwitchRow(
             stringResource(R.string.settings_notify_changes),
             null,
             settings.notifyChanges
         ) { on -> viewModel.update { it.copy(notifyChanges = on) } }
-        HorizontalDivider()
+        RowGap()
         SwitchRow(
             stringResource(R.string.settings_notify_cancellations),
             null,
             settings.notifyCancellations
         ) { on -> viewModel.update { it.copy(notifyCancellations = on) } }
-        HorizontalDivider()
+        RowGap()
         ChoiceRow(
             stringResource(R.string.settings_re_remind),
             reRemindName(settings.reRemind),
@@ -248,7 +251,7 @@ private fun InvitationsSection(settings: AppSettings, viewModel: SettingsViewMod
             { reRemindName(it) },
             hint = stringResource(R.string.settings_re_remind_hint)
         ) { picked -> viewModel.update { it.copy(reRemind = picked) } }
-        HorizontalDivider()
+        RowGap()
         OwnEmailsEditor(
             settings.ownEmails,
             onAdd = viewModel::addOwnEmail,

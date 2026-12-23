@@ -11,6 +11,11 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+### Changed
+- The widgets follow the new look: the Agenda widget shows each event as a card in its color, with invitations outlined, and both use softer tinted backgrounds.
+- Settings and the first-run steps have the new look too, and the steps already allowed stand out less than what is left to do.
+- On tablets, the Month shows the events of the chosen day beside the month instead of below.
+
 ## [1.0.0-rc.9] - 2026-12-23
 
 A new look: more color, less black.

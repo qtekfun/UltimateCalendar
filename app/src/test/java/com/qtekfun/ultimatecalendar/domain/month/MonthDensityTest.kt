@@ -41,4 +41,19 @@ class MonthDensityTest {
         // The same phone at a larger font: the month needs the height for itself.
         assertNull(MonthDensity.panelHeight(700f, 1.3f))
     }
+
+    @Test
+    fun `a wide view shows the day beside the month and a tall one under it`() {
+        assertEquals(DayPanel.Beside(360f), MonthDensity.panel(1280f, 700f, 1f))
+        assertEquals(DayPanel.Below(340f), MonthDensity.panel(840f, 1000f, 1f))
+        assertEquals(DayPanel.Below(238f), MonthDensity.panel(411f, 700f, 1f))
+    }
+
+    @Test
+    fun `a wide view that is too small for its font has no panel`() {
+        // A phone on its side is wide but short.
+        assertNull(MonthDensity.panel(800f, 360f, 1f))
+        assertEquals(DayPanel.Beside(540f), MonthDensity.panel(1280f, 700f, 1.5f))
+        assertNull(MonthDensity.panel(1280f, 700f, 2f))
+    }
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -42,6 +43,12 @@ internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = CalendarShapes.card, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth(), content = content)
     }
+}
+
+/** Between two rows of a card: the background shows through, as between an agenda's events. */
+@Composable
+internal fun RowGap() {
+    HorizontalDivider(thickness = Spacing.xs, color = MaterialTheme.colorScheme.surfaceContainerLow)
 }
 
 @Composable

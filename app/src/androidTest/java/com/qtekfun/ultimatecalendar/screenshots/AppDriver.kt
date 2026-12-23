@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import com.qtekfun.ultimatecalendar.R
@@ -106,6 +107,32 @@ class AppDriver(private val compose: ComposeTestRule, base: Context, locale: Loc
     fun editOpenEvent() {
         compose.onNodeWithContentDescription(l10n.getString(R.string.detail_edit)).performClick()
         waitForText(l10n.getString(R.string.editor_title_edit))
+    }
+
+    /** Opens Settings from the drawer. */
+    fun openSettings() {
+        clickDescribed(R.string.shell_open_drawer)
+        scrollToAndClick(R.string.shell_settings)
+        waitForText(string(R.string.settings_appearance))
+    }
+
+    /** Opens the first-run wizard from the end of Settings. */
+    fun openWizard() {
+        scrollToAndClick(R.string.settings_setup_open)
+        waitForText(string(R.string.wizard_title))
+    }
+
+    private fun clickDescribed(description: Int) {
+        compose.onNodeWithContentDescription(string(description)).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun scrollToAndClick(label: Int) {
+        val row = compose.onAllNodes(hasText(string(label)) and hasClickAction()).onFirst()
+        // A row that does not scroll is already on the screen.
+        runCatching { row.performScrollTo() }
+        row.performClick()
+        compose.waitForIdle()
     }
 
     fun string(id: Int): String = l10n.getString(id)

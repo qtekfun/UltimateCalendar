@@ -125,4 +125,5 @@ Material 3 Expressive, the design language of the Pixel apps, with no Google ser
 - [x] **T45 Agenda and Month**: events of a day as one group of cards; month without lines and the chosen day below.
 - [x] **T46 Day and Week**: softer grid, week strip, clearer current time.
 - [x] **T47 Detail, invitations and editor**: header in the event's color, facts in cards, large answer buttons.
-- [ ] **T48 Settings, wizard, tablet and widgets**, and new store screenshots.
+- [x] **T48 Settings, wizard, tablet and widgets**, and new store screenshots.
+  *Result:* the Screenshots test can also take review images (settings, wizard and widgets) that do not go to the store. The widgets were drawn by that test, not placed on a real launcher.

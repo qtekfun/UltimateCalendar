@@ -20,12 +20,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.domain.month.MonthBar
@@ -34,7 +36,6 @@ import com.qtekfun.ultimatecalendar.ui.components.EventCard
 import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenTimeOf
-import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
@@ -42,17 +43,21 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** The events of the chosen day under the month: a tap opens one, "Open day" goes to its Day. */
+/** On a wide window the "+" button floats over the end of the list. */
+private val CreateButtonRoom = 96.dp
+
+/** The events of the chosen day under or beside the month: a tap opens one, "Open day" goes to its Day. */
 @Composable
 internal fun MonthDayPanel(
     day: DaySheet,
     zone: ZoneId,
     callbacks: MonthCallbacks,
+    shape: Shape,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier.fillMaxWidth(),
-        shape = CalendarShapes.sheet,
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
@@ -62,7 +67,7 @@ internal fun MonthDayPanel(
                 contentPadding = PaddingValues(
                     start = Spacing.l,
                     end = Spacing.l,
-                    bottom = LocalFloatingBarSpace.current
+                    bottom = maxOf(LocalFloatingBarSpace.current, CreateButtonRoom)
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {

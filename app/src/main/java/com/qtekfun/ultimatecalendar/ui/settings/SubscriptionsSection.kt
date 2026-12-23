@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,10 +60,10 @@ fun SubscriptionsSection(viewModel: SubscriptionsViewModel = viewModel()) {
             if (rows.isEmpty()) Hint(stringResource(R.string.subscriptions_none))
         }
         rows.forEach { row ->
-            HorizontalDivider()
+            RowGap()
             SubscriptionItem(row) { editing = row.subscription }
         }
-        HorizontalDivider()
+        RowGap()
         Row(Modifier.padding(horizontal = Spacing.s)) {
             TextButton(onClick = { adding = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
