@@ -11,6 +11,8 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.11] - 2026-12-23
+
 Color also on phones whose dark theme is almost black.
 
 ### Changed

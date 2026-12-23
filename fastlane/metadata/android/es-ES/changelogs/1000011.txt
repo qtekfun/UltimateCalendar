@@ -1,0 +1,6 @@
+Más color en el tema oscuro, tras probarlo en un móvil real.
+
+- El tema oscuro toma el tono del fondo de pantalla en vez de ser casi negro, y las tarjetas destacan sobre el fondo.
+- Día, 3 días y Semana abren cerca de la hora actual.
+- Mejores vistas previas al añadir un widget.
+- El aviso de prueba de los primeros pasos dice cuándo ha llegado.

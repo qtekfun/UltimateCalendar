@@ -1,0 +1,6 @@
+More color in the dark theme, after testing on a real phone.
+
+- The dark theme takes the wallpaper's tint instead of being almost black, and cards stand out from the background.
+- Day, 3 days and Week open near the current hour.
+- Better previews when adding a widget.
+- The test reminder of the first steps says when it arrived.
