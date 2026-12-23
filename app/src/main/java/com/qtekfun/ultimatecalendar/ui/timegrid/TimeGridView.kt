@@ -32,6 +32,7 @@ import com.qtekfun.ultimatecalendar.domain.navigation.DateRange
 import com.qtekfun.ultimatecalendar.domain.navigation.PeriodPages
 import com.qtekfun.ultimatecalendar.domain.navigation.ViewPeriods
 import com.qtekfun.ultimatecalendar.domain.navigation.WeekNumbers
+import com.qtekfun.ultimatecalendar.domain.timegrid.GridStart
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeScale
 import com.qtekfun.ultimatecalendar.ui.adaptive.WithAdaptiveGridScale
 import com.qtekfun.ultimatecalendar.ui.components.moveTo
@@ -40,8 +41,6 @@ import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
 import com.qtekfun.ultimatecalendar.ui.theme.rememberReduceMotion
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
-
-private const val FIRST_HOUR_SHOWN = 7
 
 /** Rows of all-day events the Week header shows before the rest hide behind "+N". */
 private const val WEEK_ALL_DAY_ROWS = 3
@@ -109,7 +108,7 @@ internal fun TimeGridView(
     var anchor by remember(view) { mutableStateOf(date) }
     val periods = remember(view, anchor) { PeriodPages(view, anchor) }
     val selected by rememberUpdatedState(date)
-    val scroll = rememberFirstHourScroll()
+    val scroll = rememberStartScroll(state, now)
     FollowZoomScroll(LocalGridZoom.current, scroll)
     val drag = rememberDragController(callbacks.editing, busy = pending != null)
     val reduceMotion = rememberReduceMotion()
@@ -175,13 +174,17 @@ private fun gridOptions(state: ShellUiState, range: DateRange): GridOptions =
         GridOptions(showDays = state.view != CalendarView.DAY)
     }
 
-/** A vertical scroll that starts at the first hour people look at, not at midnight. */
+/** A vertical scroll that starts at the hour [GridStart] chooses for the days shown. */
 @Composable
-private fun rememberFirstHourScroll(): ScrollState {
+private fun rememberStartScroll(state: ShellUiState, now: GridNow): ScrollState {
+    val firstHour = GridStart.firstHour(
+        ViewPeriods.range(state.view, state.date, state.firstDayOfWeek),
+        now.instant.atZone(now.zone).toLocalDateTime()
+    )
     val metrics = rememberGridMetrics()
     val density = LocalDensity.current
     val start = with(density) {
-        metrics.scale.offsetOf(FIRST_HOUR_SHOWN * TimeScale.MINUTES_PER_HOUR).dp.roundToPx()
+        metrics.scale.offsetOf(firstHour * TimeScale.MINUTES_PER_HOUR).dp.roundToPx()
     }
     return rememberScrollState(start)
 }
