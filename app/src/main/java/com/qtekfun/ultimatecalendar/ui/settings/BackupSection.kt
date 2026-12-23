@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,7 +29,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -120,11 +120,12 @@ private fun ExportDialog(
     onExport: (CharArray, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var first by remember { mutableStateOf("") }
-    var second by remember { mutableStateOf("") }
+    val first = remember { TextFieldState() }
+    val second = remember { TextFieldState() }
     // Off by default: the app password in a file is something to choose on purpose.
     var includeSession by remember { mutableStateOf(false) }
-    val valid = SettingsRules.isPassphraseAcceptable(first.toCharArray()) && first == second
+    val valid = SettingsRules.isPassphraseAcceptable(first.text.toString().toCharArray()) &&
+        first.text.contentEquals(second.text)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_export)) },
@@ -137,8 +138,8 @@ private fun ExportDialog(
                         SettingsRules.MIN_PASSPHRASE_LENGTH
                     )
                 )
-                PassphraseField(first, R.string.backup_passphrase) { first = it }
-                PassphraseField(second, R.string.backup_passphrase_repeat) { second = it }
+                PassphraseField(first, R.string.backup_passphrase)
+                PassphraseField(second, R.string.backup_passphrase_repeat)
                 if (offerSession) {
                     SwitchRow(
                         stringResource(R.string.backup_include_session),
@@ -150,7 +151,12 @@ private fun ExportDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onExport(first.toCharArray(), offerSession && includeSession) },
+                onClick = {
+                    onExport(
+                        first.text.toString().toCharArray(),
+                        offerSession && includeSession
+                    )
+                },
                 enabled = valid
             ) {
                 Text(stringResource(R.string.backup_export))
@@ -164,20 +170,20 @@ private fun ExportDialog(
 
 @Composable
 private fun RestoreDialog(onConfirm: (CharArray) -> Unit, onDismiss: () -> Unit) {
-    var passphrase by remember { mutableStateOf("") }
+    val passphrase = remember { TextFieldState() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_restore_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.backup_restore_text))
-                PassphraseField(passphrase, R.string.backup_passphrase) { passphrase = it }
+                PassphraseField(passphrase, R.string.backup_passphrase)
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                onConfirm(passphrase.toCharArray())
-            }, enabled = passphrase.isNotEmpty()) {
+                onConfirm(passphrase.text.toString().toCharArray())
+            }, enabled = passphrase.text.isNotEmpty()) {
                 Text(stringResource(R.string.backup_restore))
             }
         },
@@ -188,13 +194,10 @@ private fun RestoreDialog(onConfirm: (CharArray) -> Unit, onDismiss: () -> Unit)
 }
 
 @Composable
-private fun PassphraseField(value: String, label: Int, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+private fun PassphraseField(state: TextFieldState, label: Int) {
+    OutlinedSecureTextField(
+        state = state,
         label = { Text(stringResource(label)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Done

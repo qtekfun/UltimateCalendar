@@ -29,13 +29,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -120,7 +120,7 @@ internal fun MonthPageContent(
 
 @Composable
 private fun WeekdayHeader(week: List<LocalDate>, withWeekNumbers: Boolean) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val narrow = LocalDensity.current.fontScale > LARGE_FONT_SCALE
     val short = if (narrow) TextStyle.NARROW else TextStyle.SHORT
     Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
@@ -340,6 +340,6 @@ private fun DayCell(
 @Composable
 private fun dayDescription(day: LocalDate, isToday: Boolean, events: Int): String {
     val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-        .withLocale(Locale.current.platformLocale)
+        .withLocale(LocalLocale.current.platformLocale)
     return EventSpeech.describeDay(day.format(formatter), isToday, events, rememberSpeechWords())
 }

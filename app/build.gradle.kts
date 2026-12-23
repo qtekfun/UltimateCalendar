@@ -44,7 +44,12 @@ val releaseKeystore: String? = System.getenv("UC_KEYSTORE_FILE")
 
 android {
     namespace = "com.qtekfun.ultimatecalendar"
-    compileSdk = 37
+    // Compose 1.13 needs the 37.1 minor API level to compile against.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.qtekfun.ultimatecalendar"
@@ -123,6 +128,13 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkReleaseBuilds = true
+        // A new release of a dependency must not break a build that did not change: Dependabot
+        // proposes the updates. Everything else in Lint still fails the build.
+        informational += setOf(
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable"
+        )
     }
 
     androidResources {

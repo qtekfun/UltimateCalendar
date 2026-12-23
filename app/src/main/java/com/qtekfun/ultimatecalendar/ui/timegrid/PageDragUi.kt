@@ -15,12 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -90,7 +90,7 @@ internal fun rememberPageDragUi(page: TimeGridPage, zone: ZoneId, drag: PageDrag
 /** "Thu, 9:15 AM to 10:15 AM" for a timed event; "Mar 11 to Mar 13" for an all-day one. */
 @Composable
 private fun dragTooltip(target: EventTime, zone: ZoneId): String {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     return when (target) {
         is EventTime.Timed -> {
             val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)

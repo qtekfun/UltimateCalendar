@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ import com.qtekfun.ultimatecalendar.ui.theme.rememberEventChipColors
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 private val OUTLINE_WIDTH = 2.dp
 private val CORNER = 4.dp
@@ -85,8 +85,9 @@ internal fun eventPaint(argb: Int?, selfStatus: AttendeeStatus?): EventPaint {
     )
 }
 
-private fun timeFormat() =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.current.platformLocale)
+private fun timeFormat() = DateTimeFormatter.ofLocalizedTime(
+    FormatStyle.SHORT
+).withLocale(Locale.getDefault())
 
 /** The time of day of a timed event in the device's zone. */
 private fun timeRange(time: EventTime.Timed, zone: ZoneId): Pair<String, String> {
@@ -96,7 +97,7 @@ private fun timeRange(time: EventTime.Timed, zone: ZoneId): Pair<String, String>
 
 /** "18:00 JST": the start of the event as its own zone shows it. */
 private fun ownZoneTag(time: EventTime.Timed, ownZone: ZoneId): String {
-    val locale = Locale.current.platformLocale
+    val locale = Locale.getDefault()
     val clock = time.start.atZone(ownZone)
     return clock.format(timeFormat()) + " " + clock.format(DateTimeFormatter.ofPattern("z", locale))
 }

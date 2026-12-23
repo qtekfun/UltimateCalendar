@@ -15,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.EventTime
@@ -27,6 +26,7 @@ import com.qtekfun.ultimatecalendar.ui.components.showUndo
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -121,7 +121,7 @@ private fun failureText(
 
 /** "Event moved to Mar 12, 2026, 9:15 AM", or "Event now ends at ..." when only the end moved. */
 private fun movedText(resources: Resources, move: PendingMove): String {
-    val locale = Locale.current.platformLocale
+    val locale = Locale.getDefault()
     val zone = ZoneId.systemDefault()
     val before = move.instance.time
     return when (val after = move.newTime) {
