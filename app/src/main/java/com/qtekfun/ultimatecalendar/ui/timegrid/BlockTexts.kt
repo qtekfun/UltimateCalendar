@@ -67,11 +67,13 @@ internal fun NarrowTitle(instance: EventInstance, paint: EventPaint, height: Dp)
         instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
         style = MaterialTheme.calendarType.eventDetail.copy(
             fontWeight = FontWeight.SemiBold,
-            hyphens = Hyphens.Auto,
+            // With no second line, a hyphen would only take the place of a letter.
+            hyphens = if (lines > 1) Hyphens.Auto else Hyphens.None,
             // Fills each line before the next: there are few letters to a line.
             lineBreak = LineBreak.Simple
         ),
         maxLines = lines,
+        softWrap = lines > 1,
         overflow = TextOverflow.Clip,
         textDecoration = strike(paint)
     )

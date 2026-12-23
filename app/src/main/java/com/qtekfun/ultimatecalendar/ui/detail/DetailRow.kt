@@ -54,7 +54,7 @@ internal fun DetailRow(
             .fillMaxWidth()
             .then(clickable)
             .heightIn(min = Dimens.minTouch)
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.Top
     ) {
         Box(Modifier.size(IconColumn), contentAlignment = Alignment.Center) { leading() }
