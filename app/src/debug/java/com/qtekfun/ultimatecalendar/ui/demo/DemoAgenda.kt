@@ -18,8 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.CalendarId
@@ -102,7 +102,7 @@ private fun DayRow(
     zone: ZoneId,
     onOpen: (EventInstance) -> Unit
 ) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val weekday = day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.s, vertical = Spacing.s),

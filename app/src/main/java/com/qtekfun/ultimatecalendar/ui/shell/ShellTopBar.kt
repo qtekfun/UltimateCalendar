@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.layout.WidthClass
@@ -42,7 +43,7 @@ fun ShellTopBar(
     menuOpen: Boolean = false
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val title = monthTitle(state.date, androidx.compose.ui.text.intl.Locale.current.platformLocale)
+    val title = monthTitle(state.date, LocalLocale.current.platformLocale)
     val week = if (state.showWeekNumbers) {
         stringResource(
             R.string.shell_week_number,

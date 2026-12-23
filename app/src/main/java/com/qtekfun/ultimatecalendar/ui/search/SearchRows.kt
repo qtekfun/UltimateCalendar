@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,7 +30,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.qtekfun.ultimatecalendar.R
@@ -146,7 +146,7 @@ private fun detailLabel(match: FieldMatch): AnnotatedString {
 /** "Oct 6, 2026, 9:00 AM", or the date and "All day". */
 @Composable
 private fun whenLabel(time: EventTime, zone: ZoneId): String {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     val hours = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
     return when (time) {

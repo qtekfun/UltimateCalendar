@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,7 +31,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
@@ -54,6 +54,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.util.Locale
 
 /** Above this font scale the time goes above the event, not beside it, so text never squeezes. */
 private const val STACK_FONT_SCALE = 1.3f
@@ -62,7 +63,7 @@ private val TIME_COLUMN = 76.dp
 /** "October 2026" above the first day with events of a month, with a line to set months apart. */
 @Composable
 internal fun AgendaMonthDivider(month: YearMonth, modifier: Modifier = Modifier) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         SectionHeader(month.format(DateTimeFormatter.ofPattern("LLLL y", locale)))
@@ -72,7 +73,7 @@ internal fun AgendaMonthDivider(month: YearMonth, modifier: Modifier = Modifier)
 /** The sticky header of a day: number badge (filled for today) and weekday. */
 @Composable
 internal fun AgendaDayHeader(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val isToday = date == today
     val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
     val full = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
@@ -188,8 +189,9 @@ private fun TimeColumn(lines: List<String>, zoneTag: String?) {
     }
 }
 
-private fun timeFormat() =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.current.platformLocale)
+private fun timeFormat() = DateTimeFormatter.ofLocalizedTime(
+    FormatStyle.SHORT
+).withLocale(Locale.getDefault())
 
 private fun Instant.timeIn(zone: ZoneId): String = atZone(zone).format(timeFormat())
 
@@ -220,7 +222,7 @@ private fun spokenSlot(slot: AgendaSlot, zone: ZoneId): SpokenTime = when (slot)
 
 /** "18:00 JST": the start of the event as its own zone shows it. */
 private fun ownZoneTag(entry: AgendaEntry, ownZone: ZoneId): String {
-    val locale = Locale.current.platformLocale
+    val locale = Locale.getDefault()
     val start = when (val slot = entry.slot) {
         is AgendaSlot.Span -> slot.start
         is AgendaSlot.From -> slot.start

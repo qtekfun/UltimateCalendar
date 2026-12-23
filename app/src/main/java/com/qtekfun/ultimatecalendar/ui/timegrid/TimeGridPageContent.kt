@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,7 +49,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -154,7 +154,7 @@ internal fun DaysArea(sideways: ScrollState, modifier: Modifier, content: @Compo
 
 @Composable
 private fun DayHeaders(page: TimeGridPage, now: GridNow, days: DaysLayout, weekNumber: Int?) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val today = TimeGridLayout.dateOf(now.instant, now.zone)
     Row(Modifier.fillMaxWidth()) {
         WeekNumberCell(weekNumber, Modifier.width(days.metrics.gutter))
@@ -237,7 +237,7 @@ private fun TimeGridBody(
 @Composable
 private fun HourLabels(metrics: GridMetrics, modifier: Modifier) {
     val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-        .withLocale(Locale.current.platformLocale)
+        .withLocale(LocalLocale.current.platformLocale)
     Box(modifier) {
         // The label of an hour sits on its line: the first hour (midnight) needs none.
         for (hour in 1 until HOURS_PER_DAY) {
@@ -335,7 +335,7 @@ private fun NowLine(page: TimeGridPage, now: GridNow, scale: TimeScale, dayWidth
     val minute = TimeGridLayout.minuteOfDay(now.instant, now.zone)
     val time = now.instant.atZone(now.zone).format(
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            .withLocale(Locale.current.platformLocale)
+            .withLocale(LocalLocale.current.platformLocale)
     )
     val description = stringResource(R.string.timegrid_now, time)
     val color = MaterialTheme.colorScheme.error

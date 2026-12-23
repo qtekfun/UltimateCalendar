@@ -22,12 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
@@ -69,7 +69,7 @@ fun DayBadge(
         DayBadgeState.NORMAL -> scheme.onSurface
     }
     val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-        .withLocale(Locale.current.platformLocale)
+        .withLocale(LocalLocale.current.platformLocale)
     val full = date.format(formatter)
     val description = if (state == DayBadgeState.TODAY) {
         stringResource(R.string.cal_day_today, full)

@@ -4,7 +4,6 @@
 package com.qtekfun.ultimatecalendar.ui.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.intl.Locale
 import com.qtekfun.ultimatecalendar.domain.accessibility.EventSpeech
 import com.qtekfun.ultimatecalendar.domain.accessibility.EventSpeechFacts
 import com.qtekfun.ultimatecalendar.domain.accessibility.SpokenTime
@@ -14,10 +13,13 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /** [instant] as a short time of day in [zone] and the user's locale: "9:30 AM". */
 fun spokenClock(instant: Instant, zone: ZoneId): String = instant.atZone(zone).format(
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.current.platformLocale)
+    DateTimeFormatter.ofLocalizedTime(
+        FormatStyle.SHORT
+    ).withLocale(Locale.getDefault())
 )
 
 /** The time of an event as a screen reader says it, in the device's [zone]. */

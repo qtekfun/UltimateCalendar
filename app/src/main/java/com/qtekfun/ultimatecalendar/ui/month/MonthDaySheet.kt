@@ -16,10 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
@@ -50,7 +50,7 @@ internal fun MonthDaySheet(
     onDismiss: () -> Unit
 ) {
     val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-        .withLocale(Locale.current.platformLocale)
+        .withLocale(LocalLocale.current.platformLocale)
     CalendarBottomSheet(onDismiss) {
         Text(
             sheet.date.format(format),
