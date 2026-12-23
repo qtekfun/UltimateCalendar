@@ -11,6 +11,7 @@ import com.qtekfun.ultimatecalendar.domain.firstrun.TestDelivery
 import com.qtekfun.ultimatecalendar.notify.TestReminder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,5 +48,17 @@ class FirstRunViewModel @Inject constructor(
     /** Reads it again: it arrives through an alarm, outside the screen. */
     fun checkTest() {
         mutableDelivery.value = test.delivery()
+    }
+
+    /** Reads it every few seconds until it is known how it went. */
+    suspend fun followTest() {
+        while (mutableDelivery.value is TestDelivery.Waiting) {
+            delay(CHECK_EVERY_MS)
+            checkTest()
+        }
+    }
+
+    private companion object {
+        const val CHECK_EVERY_MS = 5_000L
     }
 }
