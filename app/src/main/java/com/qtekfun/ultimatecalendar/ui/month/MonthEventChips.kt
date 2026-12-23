@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +33,10 @@ import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.domain.model.EventTime
 import com.qtekfun.ultimatecalendar.domain.month.MonthBar
-import com.qtekfun.ultimatecalendar.domain.month.MonthBarStyle
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenTimeOf
 import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.ColorMath
-import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import com.qtekfun.ultimatecalendar.ui.theme.calendarType
@@ -51,6 +48,7 @@ import java.time.format.FormatStyle
 private val CORNER = CalendarShapes.smallEventCorner
 private val CHIP_DOT = 6.dp
 private val DOT_RING = 1.dp
+private val OUTLINE = 1.dp
 
 /** The words an event has in the time line of a sheet or for a screen reader. */
 @Composable
@@ -100,9 +98,8 @@ internal fun EventDot(bar: MonthBar, modifier: Modifier = Modifier) {
 }
 
 /**
- * An event in a week row: a filled bar across its days for all-day and multi-day events, a dot
- * and the title for a timed event of one day. The bar is cut flat at the sides where the event
- * goes on in the neighbouring row. Pending invitations are outlined, as everywhere.
+ * An event in a week row: a small filled chip, as long as its days. It is cut flat at the sides
+ * where the event goes on in the neighbouring row. Pending invitations are outlined, as everywhere.
  */
 @Composable
 internal fun MonthEventChip(
@@ -111,47 +108,28 @@ internal fun MonthEventChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val display = EventDisplay.of(bar.instance.selfStatus)
-    val colors = rememberEventChipColors(bar.argb(), display)
-    val title = bar.instance.displayTitle()
+    val colors = rememberEventChipColors(bar.argb(), EventDisplay.of(bar.instance.selfStatus))
     val spoken = eventSpeech(bar.instance, spokenTimeOf(bar.instance.time, zone))
-    val open = stringResource(R.string.month_open_event)
     val strike = if (colors.strikeThrough) TextDecoration.LineThrough else null
-    val click = Modifier
-        .semantics(mergeDescendants = true) { contentDescription = spoken }
-        .clickable(onClickLabel = open, role = Role.Button, onClick = onClick)
-    when (bar.style) {
-        MonthBarStyle.BAR -> {
-            val shape = remember(bar.continuesBefore, bar.continuesAfter) {
-                barShape(bar.continuesBefore, bar.continuesAfter)
-            }
-            val outline = colors.border?.let { Modifier.border(Dimens.chipBorder, it, shape) }
-            Row(
-                modifier
-                    .then(click)
-                    .clip(shape)
-                    .background(colors.container)
-                    .then(outline ?: Modifier)
-                    .padding(horizontal = Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ChipText(title, colors.content, strike)
-            }
-        }
-
-        MonthBarStyle.TIMED -> Row(
-            modifier.then(click).padding(horizontal = Spacing.xxs),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            EventDot(bar)
-            Spacer(Modifier.width(Spacing.xs))
-            val text = if (display == EventDisplay.DECLINED) {
-                colors.content
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            }
-            ChipText(title, text, strike)
-        }
+    val shape = remember(bar.continuesBefore, bar.continuesAfter) {
+        barShape(bar.continuesBefore, bar.continuesAfter)
+    }
+    val outline = colors.border?.let { Modifier.border(OUTLINE, it, shape) }
+    Row(
+        modifier
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .clickable(
+                onClickLabel = stringResource(R.string.month_open_event),
+                role = Role.Button,
+                onClick = onClick
+            )
+            .clip(shape)
+            .background(colors.container)
+            .then(outline ?: Modifier)
+            .padding(horizontal = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ChipText(bar.instance.displayTitle(), colors.content, strike)
     }
 }
 
@@ -162,7 +140,9 @@ private fun ChipText(title: String, color: Color, decoration: TextDecoration?) {
         color = color,
         style = MaterialTheme.calendarType.eventDetail,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        softWrap = false,
+        // In a cell this narrow the dots of an ellipsis would take the place of two letters.
+        overflow = TextOverflow.Clip,
         textDecoration = decoration
     )
 }

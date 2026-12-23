@@ -3,6 +3,9 @@
 
 package com.qtekfun.ultimatecalendar.ui.month
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -16,14 +19,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.qtekfun.ultimatecalendar.domain.month.MonthDensity
+import com.qtekfun.ultimatecalendar.domain.month.MonthPage
 import com.qtekfun.ultimatecalendar.domain.month.MonthPages
 import com.qtekfun.ultimatecalendar.domain.navigation.CalendarView
 import com.qtekfun.ultimatecalendar.ui.components.LocalFloatingBarSpace
 import com.qtekfun.ultimatecalendar.ui.components.moveTo
 import com.qtekfun.ultimatecalendar.ui.shell.ShellActions
 import com.qtekfun.ultimatecalendar.ui.shell.ShellUiState
+import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import com.qtekfun.ultimatecalendar.ui.theme.rememberReduceMotion
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -57,16 +65,15 @@ fun MonthScreen(
             onCreateAt = { day -> actions.onCreateAt(viewModel.quickCreateAt(day)) }
         )
     }
-    // The weeks share the height there is: nothing scrolls, so nothing goes behind the bar.
-    val inset = modifier.padding(bottom = LocalFloatingBarSpace.current)
-    MonthView(state, source, viewModel.zone(), callbacks, actions.onSelectDate, inset)
+    MonthView(state, source, viewModel.zone(), callbacks, actions.onSelectDate, modifier)
 }
 
 /**
  * A vertical, swipeable run of month pages. The shell's selected date is followed by the pager
  * (Today, the date picker) and the date of the month it settles on after a swipe is reported
  * through [onSelectDate]. Each page reads its own month once and keeps its layout while it is on
- * screen.
+ * screen. Where there is room, a tap on a day shows its events in a panel under the month;
+ * elsewhere it opens the day.
  */
 @Composable
 internal fun MonthView(
@@ -78,15 +85,87 @@ internal fun MonthView(
     modifier: Modifier = Modifier
 ) {
     val date = state.date
-    val firstDay = state.firstDayOfWeek
+    var sheet by remember { mutableStateOf<DaySheet?>(null) }
+    // The page of the chosen day's month, as its pager page last read it.
+    var shown by remember { mutableStateOf<MonthPage?>(null) }
+    val floating = LocalFloatingBarSpace.current
+    BoxWithConstraints(modifier) {
+        val fontScale = LocalDensity.current.fontScale
+        val panel = MonthDensity.panelHeight((maxHeight - floating).value, fontScale)
+        val hasPanel = panel != null
+        val pageCallbacks = remember(callbacks, onSelectDate, hasPanel) {
+            if (hasPanel) {
+                callbacks.copy(onOpenDay = onSelectDate, onShowDay = { onSelectDate(it.date) })
+            } else {
+                callbacks.copy(onShowDay = { sheet = it })
+            }
+        }
+        val context = MonthContext(
+            state.today,
+            state.firstDayOfWeek,
+            state.showWeekNumbers,
+            zone,
+            selected = date.takeIf { hasPanel }
+        )
+        Column {
+            // Without a panel the weeks fill the view: nothing scrolls, so nothing goes behind
+            // the floating bar.
+            MonthPager(
+                date,
+                source,
+                context,
+                pageCallbacks,
+                onSelectDate,
+                onPage = { shown = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = if (hasPanel) Spacing.s else floating)
+            )
+            if (panel != null) {
+                val day = remember(shown, date) { shown?.day(date) ?: DaySheet(date, emptyList()) }
+                MonthDayPanel(day, zone, callbacks, Modifier.height(panel.dp + floating))
+            }
+        }
+    }
+    sheet?.let { open ->
+        MonthDaySheet(
+            sheet = open,
+            zone = zone,
+            onOpenEvent = {
+                sheet = null
+                callbacks.onOpenEvent(it)
+            },
+            onOpenDay = {
+                sheet = null
+                callbacks.onOpenDay(open.date)
+            },
+            onDismiss = { sheet = null }
+        )
+    }
+}
+
+/** The events of [date] in this page, or null when it is not one of its days. */
+private fun MonthPage.day(date: LocalDate): DaySheet? {
+    val week = weeks.firstOrNull { date in it.days } ?: return null
+    return DaySheet(date, week.barsOn(week.days.indexOf(date)))
+}
+
+/** The months themselves; [onPage] hears the page of [date]'s month whenever it is read. */
+@Composable
+@Suppress("LongParameterList")
+private fun MonthPager(
+    date: LocalDate,
+    source: MonthPageSource,
+    context: MonthContext,
+    callbacks: MonthCallbacks,
+    onSelectDate: (LocalDate) -> Unit,
+    onPage: (MonthPage) -> Unit,
+    modifier: Modifier
+) {
+    val firstDay = context.firstDayOfWeek
     var anchor by remember { mutableStateOf(date) }
     val pages = remember(anchor) { MonthPages(anchor) }
     val selected by rememberUpdatedState(date)
-    var sheet by remember { mutableStateOf<DaySheet?>(null) }
-    val pageCallbacks = remember(callbacks) { callbacks.copy(onShowDay = { sheet = it }) }
-    val context = remember(state.today, firstDay, state.showWeekNumbers, zone) {
-        MonthContext(state.today, firstDay, state.showWeekNumbers, zone)
-    }
     val reduceMotion = rememberReduceMotion()
     key(pages) {
         val pager = rememberPagerState(pages.pageOf(date) ?: MonthPages.CENTER) {
@@ -112,22 +191,9 @@ internal fun MonthView(
                 .collectAsStateWithLifecycle(
                     remember(month, firstDay) { source.initial(month, firstDay) }
                 )
-            MonthPageContent(content.page, content.failed, context, pageCallbacks)
+            val isShown = month == YearMonth.from(date)
+            LaunchedEffect(content.page, isShown) { if (isShown) onPage(content.page) }
+            MonthPageContent(content.page, content.failed, context, callbacks)
         }
-    }
-    sheet?.let { open ->
-        MonthDaySheet(
-            sheet = open,
-            zone = zone,
-            onOpenEvent = {
-                sheet = null
-                callbacks.onOpenEvent(it)
-            },
-            onOpenDay = {
-                sheet = null
-                callbacks.onOpenDay(open.date)
-            },
-            onDismiss = { sheet = null }
-        )
     }
 }

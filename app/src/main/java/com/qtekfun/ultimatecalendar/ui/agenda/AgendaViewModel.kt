@@ -14,9 +14,11 @@ import com.qtekfun.ultimatecalendar.domain.agenda.AgendaWindow
 import com.qtekfun.ultimatecalendar.domain.navigation.DateRange
 import com.qtekfun.ultimatecalendar.domain.navigation.ViewPeriods
 import com.qtekfun.ultimatecalendar.domain.result.CalendarResult
+import com.qtekfun.ultimatecalendar.domain.time.minuteTicks
 import com.qtekfun.ultimatecalendar.notify.SystemZone
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -97,6 +99,10 @@ class AgendaViewModel @Inject constructor(
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         loading(request.value)
     )
+
+    /** The current instant, renewed at every minute change, for "Now" and "In 25 min". */
+    val now: StateFlow<Instant> = clock.minuteTicks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), clock.instant())
 
     /** Starts over around [date]: the list shows a skeleton, then scrolls to it. */
     fun show(date: LocalDate) {

@@ -4,6 +4,7 @@
 package com.qtekfun.ultimatecalendar.ui.month
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +57,7 @@ import com.qtekfun.ultimatecalendar.ui.components.DayBadge
 import com.qtekfun.ultimatecalendar.ui.components.DayBadgeState
 import com.qtekfun.ultimatecalendar.ui.components.rememberDayBadgeSize
 import com.qtekfun.ultimatecalendar.ui.components.rememberSpeechWords
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import com.qtekfun.ultimatecalendar.ui.theme.calendarType
 import java.time.DayOfWeek
@@ -66,6 +69,10 @@ import java.time.format.TextStyle
 
 private val WEEK_NUMBER_WIDTH = 28.dp
 private val LANE_PADDING = Spacing.xs + Spacing.xxs
+private val CELL_GAP = 1.5.dp
+
+/** From the edge of a column to its chips: the gap between cells and a little air. */
+private val CHIP_INSET = 3.dp
 private const val MAX_DOTS = 4
 private const val LARGE_FONT_SCALE = 1.3f
 
@@ -85,7 +92,9 @@ internal data class MonthContext(
     val today: LocalDate,
     val firstDayOfWeek: DayOfWeek,
     val showWeekNumbers: Boolean,
-    val zone: ZoneId
+    val zone: ZoneId,
+    /** The day whose events are in the panel below, or null when there is no panel. */
+    val selected: LocalDate? = null
 )
 
 /** One page of the Month view: weekday names, then a row per week with its days and events. */
@@ -97,7 +106,7 @@ internal fun MonthPageContent(
     callbacks: MonthCallbacks,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().padding(horizontal = Spacing.s)) {
         WeekdayHeader(page.grid.weeks.first(), context.showWeekNumbers)
         if (failed) {
             Text(
@@ -150,12 +159,7 @@ private fun WeekRow(
     callbacks: MonthCallbacks,
     modifier: Modifier
 ) {
-    val line = MaterialTheme.colorScheme.outlineVariant
-    Row(
-        modifier.drawBehind {
-            drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
-        }
-    ) {
+    Row(modifier) {
         if (context.showWeekNumbers) {
             val number = WeekNumbers.of(week.days.first(), context.firstDayOfWeek)
             val description = stringResource(R.string.shell_week_number, number)
@@ -200,9 +204,8 @@ private fun WeekCells(
                 }
                 DayCell(
                     day,
-                    state,
+                    DayCellLook(state, compact, context.selected?.let { it == day }),
                     columns[col],
-                    compact,
                     callbacks,
                     Modifier.weight(1f).fillMaxHeight()
                 )
@@ -239,8 +242,8 @@ private fun WeekEvents(
     val fit = remember(week, lanes) { MonthOverflow.fit(week, lanes) }
     Box(Modifier.fillMaxSize()) {
         fit.visible.forEach { bar ->
-            val left = if (bar.continuesBefore) 0.dp else Spacing.xxs
-            val right = if (bar.continuesAfter) 0.dp else Spacing.xxs
+            val left = if (bar.continuesBefore) 0.dp else CHIP_INSET
+            val right = if (bar.continuesAfter) 0.dp else CHIP_INSET
             MonthEventChip(
                 bar,
                 zone,
@@ -296,27 +299,47 @@ private fun rememberLaneHeight(): Dp {
     return remember(density, style) { with(density) { style.lineHeight.toDp() } + LANE_PADDING }
 }
 
+/** How a day is drawn; [isSelected] is null where days cannot be chosen (a tap opens them). */
+private data class DayCellLook(
+    val badge: DayBadgeState,
+    val compact: Boolean,
+    val isSelected: Boolean?
+)
+
 /**
- * A day: its number, today highlighted and the neighbouring months muted; a tap opens the day, a
- * long press starts an event on it. When the cell is too small for chips it shows dots.
+ * A day: a soft rounded cell with its number, today highlighted and the neighbouring months bare; a
+ * tap chooses or opens the day, a long press starts an event on it. When the cell is too small for
+ * chips it shows dots.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DayCell(
     day: LocalDate,
-    state: DayBadgeState,
+    look: DayCellLook,
     bars: List<MonthBar>,
-    compact: Boolean,
     callbacks: MonthCallbacks,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
-    val description = dayDescription(day, state == DayBadgeState.TODAY, bars.size)
+    val description = dayDescription(day, look.badge == DayBadgeState.TODAY, bars.size)
+    val scheme = MaterialTheme.colorScheme
+    val background = when {
+        look.isSelected == true -> scheme.primaryContainer
+        look.badge == DayBadgeState.DIMMED -> Color.Transparent
+        else -> scheme.surfaceContainerLow
+    }
+    val action = if (look.isSelected == null) R.string.month_open_day else R.string.month_show_day
     Column(
         modifier
-            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(CELL_GAP)
+            .clip(CalendarShapes.monthCell)
+            .background(background)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                look.isSelected?.let { selected = it }
+            }
             .combinedClickable(
-                onClickLabel = stringResource(R.string.month_open_day),
+                onClickLabel = stringResource(action),
                 onLongClickLabel = stringResource(R.string.month_create_here),
                 role = Role.Button,
                 onLongClick = {
@@ -327,8 +350,8 @@ private fun DayCell(
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DayBadge(day, Modifier.padding(top = Spacing.xxs), state, announce = false)
-        if (compact && bars.isNotEmpty()) {
+        DayBadge(day, state = look.badge, announce = false)
+        if (look.compact && bars.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 bars.take(MAX_DOTS).forEach { EventDot(it) }
             }

@@ -37,6 +37,18 @@ object Dimens {
     val chipMinHeight = 20.dp
 
     val chipBorder = 1.5.dp
+
+    /** The ring of the event that is open in the other pane. */
+    val selectedBorder = 3.dp
+
+    /** An event in a list is at least this tall. */
+    val eventCard = 60.dp
+
+    /** The column of the day number beside the events of the Agenda. */
+    val dayColumn = 56.dp
+
+    /** Today's number in the Agenda, larger than the badge of a cell. */
+    val largeDayBadge = 48.dp
     val dot = 12.dp
     val dotLarge = 16.dp
 
@@ -72,6 +84,13 @@ object CalendarShapes {
     val smallEventCorner = 6.dp
     val eventChip = RoundedCornerShape(eventCorner)
     val card = RoundedCornerShape(24.dp)
+
+    /** The outer and inner corners of the events of a day, stacked as one group. */
+    val groupCorner = 24.dp
+    val groupInnerCorner = 8.dp
+
+    /** A day of the month. */
+    val monthCell = RoundedCornerShape(14.dp)
     val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     val snackbar = RoundedCornerShape(16.dp)
 }

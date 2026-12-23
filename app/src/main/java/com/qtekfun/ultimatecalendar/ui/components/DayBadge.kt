@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
@@ -43,11 +42,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * The day-of-month number in a circle, or a scalloped shape for today. With
- * [onClick] the whole 48 dp around it is the touch
- * target; the circle is at least [Dimens.dayBadge] and grows with the font so the number never
- * clips. Talkback reads the full date, unless [announce] is false: the parent describes the day
- * (the Month cell), and saying it twice would be noise.
+ * The day-of-month number in a circle, or a scalloped shape for today. With [onClick] the whole
+ * 48 dp around it is the touch target; the circle is at least [Dimens.dayBadge] and grows with the
+ * font so the number never clips. Talkback reads the full date, unless [announce] is false: the
+ * parent describes the day (the Month cell), and saying it twice would be noise.
  */
 @Composable
 fun DayBadge(
@@ -100,8 +98,11 @@ fun DayBadge(
         Box(
             Modifier
                 .size(rememberDayBadgeSize())
-                .clip(if (state == DayBadgeState.TODAY) todayShape() else CircleShape)
-                .background(fill),
+                // Painted, not clipped: a clip to this outline leaves jagged edges.
+                .background(
+                    fill,
+                    if (state == DayBadgeState.TODAY) todayShape() else CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Text(

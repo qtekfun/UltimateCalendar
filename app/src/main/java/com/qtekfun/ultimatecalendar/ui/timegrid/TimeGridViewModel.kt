@@ -9,6 +9,7 @@ import com.qtekfun.ultimatecalendar.data.calendar.CalendarRepository
 import com.qtekfun.ultimatecalendar.di.IoDispatcher
 import com.qtekfun.ultimatecalendar.domain.navigation.DateRange
 import com.qtekfun.ultimatecalendar.domain.result.CalendarResult
+import com.qtekfun.ultimatecalendar.domain.time.minuteTicks
 import com.qtekfun.ultimatecalendar.domain.timegrid.GridZoomStore
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeGridLayout
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimeGridPage
@@ -19,13 +20,12 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** What one page of a day grid shows; [failed] when the events could not be read. */
@@ -49,13 +49,9 @@ class TimeGridViewModel @Inject constructor(
     @IoDispatcher private val layoutDispatcher: CoroutineDispatcher
 ) : ViewModel() {
     /** The instant and zone now, renewed at every minute change. */
-    val now: StateFlow<GridNow> = flow {
-        while (true) {
-            val instant = clock.instant()
-            emit(GridNow(instant, zone.current()))
-            delay(MILLIS_PER_MINUTE - instant.toEpochMilli().mod(MILLIS_PER_MINUTE))
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), current())
+    val now: StateFlow<GridNow> = clock.minuteTicks()
+        .map { GridNow(it, zone.current()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), current())
 
     /** The empty page of [range], to draw while the first read is under way. */
     fun emptyPage(range: DateRange): TimeGridState =
@@ -85,7 +81,6 @@ class TimeGridViewModel @Inject constructor(
     private fun current() = GridNow(clock.instant(), zone.current())
 
     private companion object {
-        const val MILLIS_PER_MINUTE = 60_000L
         const val STOP_TIMEOUT_MS = 5_000L
     }
 }

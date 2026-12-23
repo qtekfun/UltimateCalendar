@@ -14,5 +14,16 @@ object MonthDensity {
         return ((cellHeight - headerHeight) / laneHeight).toInt().coerceAtLeast(0)
     }
 
+    /** A window at least this tall (dp) has room for the chosen day's events under the month. */
+    private const val MIN_HEIGHT_WITH_PANEL_DP = 560f
+    private const val PANEL_SHARE = 0.34f
+
+    /**
+     * The height (dp) of the panel with the events of the chosen day in a view [height] tall, or
+     * null when the month needs all the room: a short window or a large [fontScale].
+     */
+    fun panelHeight(height: Float, fontScale: Float): Float? =
+        (height * PANEL_SHARE).takeIf { height >= MIN_HEIGHT_WITH_PANEL_DP * fontScale }
+
     fun isCompact(lanes: Int): Boolean = lanes < MIN_CHIP_LANES
 }

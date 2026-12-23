@@ -4,46 +4,41 @@
 package com.qtekfun.ultimatecalendar.ui.agenda
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.accessibility.SpokenTime
+import com.qtekfun.ultimatecalendar.domain.agenda.AgendaCue
 import com.qtekfun.ultimatecalendar.domain.agenda.AgendaEntry
+import com.qtekfun.ultimatecalendar.domain.agenda.AgendaItem
 import com.qtekfun.ultimatecalendar.domain.agenda.AgendaSlot
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
-import com.qtekfun.ultimatecalendar.ui.components.DayBadge
-import com.qtekfun.ultimatecalendar.ui.components.DayBadgeState
-import com.qtekfun.ultimatecalendar.ui.components.EventChip
-import com.qtekfun.ultimatecalendar.ui.components.SectionHeader
+import com.qtekfun.ultimatecalendar.ui.components.CardPlace
+import com.qtekfun.ultimatecalendar.ui.components.EventCard
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenClock
+import com.qtekfun.ultimatecalendar.ui.components.todayShape
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
@@ -56,137 +51,123 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** Above this font scale the time goes above the event, not beside it, so text never squeezes. */
-private const val STACK_FONT_SCALE = 1.3f
-private val TIME_COLUMN = 76.dp
-
-/** "October 2026" above the first day with events of a month, with a line to set months apart. */
+/** "October 2026" above the first day with events of a month. */
 @Composable
 internal fun AgendaMonthDivider(month: YearMonth, modifier: Modifier = Modifier) {
     val locale = LocalLocale.current.platformLocale
-    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        SectionHeader(month.format(DateTimeFormatter.ofPattern("LLLL y", locale)))
-    }
-}
-
-/** The sticky header of a day: number badge (filled for today) and weekday. */
-@Composable
-internal fun AgendaDayHeader(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
-    val locale = LocalLocale.current.platformLocale
-    val isToday = date == today
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-    val full = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
-    val spoken = if (isToday) stringResource(R.string.cal_day_today, full) else full
-    Row(
+    Text(
+        month.format(DateTimeFormatter.ofPattern("LLLL y", locale))
+            .replaceFirstChar { it.titlecase(locale) },
         modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .heightIn(min = Dimens.minTouch)
-            .padding(horizontal = Spacing.l)
-            .clearAndSetSemantics {
-                heading()
-                contentDescription = spoken
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.m)
+            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.xs)
+            .semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** The weekday and the large number of a day, beside its first event; today's is scalloped. */
+@Composable
+private fun DayColumn(date: LocalDate, isToday: Boolean, modifier: Modifier = Modifier) {
+    val locale = LocalLocale.current.platformLocale
+    val full = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+    val spoken = if (isToday) stringResource(R.string.cal_day_today, full) else full
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier.clearAndSetSemantics {
+            heading()
+            contentDescription = spoken
+        },
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        DayBadge(date, state = if (isToday) DayBadgeState.TODAY else DayBadgeState.NORMAL)
         Text(
-            if (isToday) stringResource(R.string.cal_day_today, weekday) else weekday,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-            color = if (isToday) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            }
+            date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isToday) scheme.primary else scheme.onSurfaceVariant,
+            maxLines = 1
         )
+        val number = MaterialTheme.typography.titleLarge
+        // Grows with the font: a fixed size would clip the number at 200 %.
+        val side = maxOf(
+            Dimens.largeDayBadge,
+            with(LocalDensity.current) { number.lineHeight.toDp() } + Spacing.m
+        )
+        Box(
+            if (isToday) {
+                Modifier.requiredSize(side).background(scheme.primary, todayShape())
+            } else {
+                Modifier
+            },
+            Alignment.Center
+        ) {
+            Text(
+                date.dayOfMonth.toString(),
+                style = number,
+                color = if (isToday) scheme.onPrimary else scheme.onSurface,
+                maxLines = 1
+            )
+        }
     }
 }
 
-/** One event: its time, then the event as a chip (outlined while the invitation is unanswered). */
+/** The moment the agenda is drawn at: today and the time, for "Now" and "In 25 min". */
+internal data class AgendaMoment(val today: LocalDate, val now: Instant)
+
+/**
+ * One event of a day: a card of the day's group, with the day itself beside the first one. All
+ * the rows of a day leave the same column free, so the cards line up.
+ */
 @Composable
 internal fun AgendaEventRow(
-    entry: AgendaEntry,
+    row: AgendaItem.EventRow,
     zone: ZoneId,
+    moment: AgendaMoment,
     onOpen: (EventInstance) -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false
 ) {
+    val entry = row.entry
     val event = entry.instance
-    val title = event.title.ifBlank { stringResource(R.string.timegrid_untitled) }
-    val times = timeLines(entry.slot, zone)
     val zoneTag = entry.otherZone?.let { ownZoneTag(entry, it) }
-    val spoken = eventSpeech(event, spokenSlot(entry.slot, zone), zoneTag)
-    val chip = @Composable {
-        EventChip(
-            title = title,
-            color = entry.color ?: MaterialTheme.colorScheme.primary.toArgb(),
-            display = EventDisplay.of(event.selfStatus),
-            detail = event.location?.takeIf { it.isNotBlank() }
-        )
-    }
-    val timeColumn = @Composable { TimeColumn(times, zoneTag) }
-    Box(
+    val cue = AgendaCue.of(entry, row.date, moment.now, zone)?.label()
+    val detail = listOfNotNull(
+        timeLine(entry.slot, zone),
+        zoneTag,
+        event.location?.takeIf { it.isNotBlank() }
+    ).joinToString(SEPARATOR)
+    val speech = eventSpeech(event, spokenSlot(entry.slot, zone), zoneTag)
+    Row(
         modifier
             .fillMaxWidth()
-            .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-            )
-            .heightIn(min = Dimens.minTouch)
-            .clickable(
-                onClickLabel = stringResource(R.string.agenda_open_event),
-                role = Role.Button
-            ) { onOpen(event) }
-            .semantics { this.selected = selected }
-            .padding(horizontal = Spacing.l, vertical = Spacing.xxs),
-        contentAlignment = Alignment.CenterStart
+            .padding(start = Spacing.s, end = Spacing.l)
+            .padding(top = if (row.isFirst) 0.dp else Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s)
     ) {
-        val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
-        Box(Modifier.clearAndSetSemantics { contentDescription = spoken }) {
-            if (stacked) {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    timeColumn()
-                    chip()
-                }
-            } else {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(Modifier.width(TIME_COLUMN)) { timeColumn() }
-                    Box(Modifier.weight(1f)) { chip() }
-                }
-            }
+        Box(Modifier.width(Dimens.dayColumn), Alignment.TopCenter) {
+            if (row.isFirst) DayColumn(row.date, isToday = row.date == moment.today)
         }
+        EventCard(
+            title = event.title.ifBlank { stringResource(R.string.timegrid_untitled) },
+            detail = detail,
+            color = entry.color ?: MaterialTheme.colorScheme.primary.toArgb(),
+            spoken = listOfNotNull(speech, cue).joinToString(", "),
+            place = CardPlace(row.isFirst, row.isLast),
+            onClick = { onOpen(event) },
+            modifier = Modifier.weight(1f),
+            display = EventDisplay.of(event.selfStatus),
+            cue = cue,
+            selected = selected
+        )
     }
 }
 
+private const val SEPARATOR = " · "
+
 @Composable
-private fun TimeColumn(lines: List<String>, zoneTag: String?) {
-    Column {
-        lines.forEachIndexed { index, line ->
-            Text(
-                line,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (index == 0) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-        }
-        if (zoneTag != null) {
-            Text(
-                zoneTag,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+private fun AgendaCue.label(): String = when (this) {
+    AgendaCue.Now -> stringResource(R.string.agenda_cue_now)
+    is AgendaCue.Soon -> stringResource(R.string.agenda_cue_soon, minutes)
 }
 
 private fun timeFormat() = DateTimeFormatter.ofLocalizedTime(
@@ -195,15 +176,15 @@ private fun timeFormat() = DateTimeFormatter.ofLocalizedTime(
 
 private fun Instant.timeIn(zone: ZoneId): String = atZone(zone).format(timeFormat())
 
-/** The visible time lines of an entry, in the device's [zone]. */
+/** The visible time of an entry, in the device's [zone]. */
 @Composable
-private fun timeLines(slot: AgendaSlot, zone: ZoneId): List<String> {
+private fun timeLine(slot: AgendaSlot, zone: ZoneId): String {
     fun at(instant: Instant) = instant.timeIn(zone)
     return when (slot) {
-        AgendaSlot.AllDay -> listOf(stringResource(R.string.cal_all_day))
-        is AgendaSlot.Span -> listOf(at(slot.start), at(slot.end))
-        is AgendaSlot.From -> listOf(at(slot.start))
-        is AgendaSlot.Until -> listOf(stringResource(R.string.agenda_until, at(slot.end)))
+        AgendaSlot.AllDay -> stringResource(R.string.cal_all_day)
+        is AgendaSlot.Span -> stringResource(R.string.agenda_span, at(slot.start), at(slot.end))
+        is AgendaSlot.From -> at(slot.start)
+        is AgendaSlot.Until -> stringResource(R.string.agenda_until, at(slot.end))
     }
 }
 
