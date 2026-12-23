@@ -1,0 +1,7 @@
+A new look, with more color and less black.
+• A floating bar switches between Agenda, Day, Week and Month in one tap.
+• The Agenda groups each day in cards and marks what is on now or about to start.
+• Tap a day in the Month to see its events below.
+• Calmer Day and Week views.
+• Large buttons to answer invitations.
+Pure black is still there as the AMOLED option.

@@ -1,0 +1,7 @@
+Nuevo aspecto, con más color y menos negro.
+• Una barra flotante cambia entre Agenda, Día, Semana y Mes con un toque.
+• La Agenda agrupa cada día en tarjetas y marca lo que pasa ahora o está a punto de empezar.
+• Toca un día en el Mes para ver sus eventos debajo.
+• Día y Semana más despejados.
+• Botones grandes para responder a invitaciones.
+El negro puro sigue como opción AMOLED.
