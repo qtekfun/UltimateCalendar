@@ -7,41 +7,13 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.qtekfun.ultimatecalendar.data.settings.ThemeMode
-
-internal val LightColors = lightColorScheme(
-    primary = Blue40,
-    onPrimary = Color.White,
-    primaryContainer = BlueContainerLight,
-    onPrimaryContainer = BlueOnContainerLight,
-    secondary = Orange40,
-    secondaryContainer = SlateContainerLight,
-    onSecondaryContainer = SlateOnContainerLight,
-    tertiary = Red40,
-    background = SurfaceLight,
-    surface = SurfaceLight
-)
-
-internal val DarkColors = darkColorScheme(
-    primary = Blue80,
-    onPrimary = BlueOnPrimaryDark,
-    primaryContainer = BlueContainerDark,
-    onPrimaryContainer = BlueOnContainerDark,
-    secondary = Orange80,
-    secondaryContainer = SlateContainerDark,
-    onSecondaryContainer = SlateOnContainerDark,
-    tertiary = Red80,
-    background = SurfaceDark,
-    surface = SurfaceDark
-)
 
 /**
  * The color scheme for [options]. [dynamicLight] and [dynamicDark] are the wallpaper
@@ -58,24 +30,11 @@ fun colorSchemeFor(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val dynamic = if (dark) dynamicDark else dynamicLight
+    val dynamic = if (dark) dynamicDark?.lifted() else dynamicLight
     val scheme =
         (if (options.dynamicColor) dynamic else null) ?: if (dark) DarkColors else LightColors
     return if (dark && options.amoled) scheme.toAmoled() else scheme
 }
-
-/** Pure black behind everything, for OLED screens; containers stay just visible. */
-internal fun ColorScheme.toAmoled() = copy(
-    background = Color.Black,
-    surface = Color.Black,
-    surfaceDim = Color.Black,
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = AmoledLow,
-    surfaceContainer = AmoledContainer,
-    surfaceContainerHigh = AmoledHigh,
-    surfaceContainerHighest = AmoledHighest,
-    surfaceBright = AmoledHighest
-)
 
 @Composable
 fun UltimateCalendarTheme(options: ThemeOptions = ThemeOptions(), content: @Composable () -> Unit) {
@@ -90,8 +49,9 @@ fun UltimateCalendarTheme(options: ThemeOptions = ThemeOptions(), content: @Comp
     CompositionLocalProvider(LocalCalendarTypography provides CalendarTypography()) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = UltimateCalendarTypography,
+            motionScheme = MotionScheme.expressive(),
             shapes = UltimateCalendarShapes,
+            typography = UltimateCalendarTypography,
             content = content
         )
     }

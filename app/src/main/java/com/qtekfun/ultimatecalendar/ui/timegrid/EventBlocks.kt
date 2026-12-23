@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +34,9 @@ import com.qtekfun.ultimatecalendar.domain.timegrid.AllDayBar
 import com.qtekfun.ultimatecalendar.domain.timegrid.TimedBlock
 import com.qtekfun.ultimatecalendar.ui.components.eventSpeech
 import com.qtekfun.ultimatecalendar.ui.components.spokenTimeOf
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.EventDisplay
+import com.qtekfun.ultimatecalendar.ui.theme.calendarType
 import com.qtekfun.ultimatecalendar.ui.theme.rememberEventChipColors
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -43,7 +44,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 private val OUTLINE_WIDTH = 2.dp
-private val CORNER = 4.dp
 private val BAR_MARGIN = 8.dp
 private val LIFT = 8.dp
 private val HANDLE_WIDTH = 24.dp
@@ -122,7 +122,7 @@ internal fun TimedEventBlock(
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = description }
             .clickable(onClickLabel = detailLabel) { onClick(block.instance) },
-        shape = RoundedCornerShape(CORNER),
+        shape = CalendarShapes.eventChip,
         color = paint.fill,
         contentColor = paint.text,
         border = paint.border,
@@ -132,11 +132,11 @@ internal fun TimedEventBlock(
             Modifier
                 .fillMaxSize()
                 .then(if (lifted) Modifier.dragHandle(paint.text) else Modifier)
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Text(
                 block.instance.title.ifBlank { stringResource(R.string.timegrid_untitled) },
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.calendarType.eventTitle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = strike(paint)
@@ -144,7 +144,7 @@ internal fun TimedEventBlock(
             val (from, to) = timeRange(time, zone)
             Text(
                 "$from - $to",
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.calendarType.eventDetail,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = strike(paint)
@@ -152,7 +152,7 @@ internal fun TimedEventBlock(
             block.otherZone?.let {
                 Text(
                     ownZoneTag(time, it),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.calendarType.eventDetail,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -178,7 +178,7 @@ internal fun AllDayEventBar(
             .semantics(mergeDescendants = true) { contentDescription = description }
             .clickable(onClickLabel = detailLabel) { onClick(bar.instance) }
             .padding(vertical = BAR_MARGIN),
-        shape = RoundedCornerShape(CORNER),
+        shape = CalendarShapes.eventChip,
         color = paint.fill,
         contentColor = paint.text,
         border = paint.border,
@@ -186,8 +186,8 @@ internal fun AllDayEventBar(
     ) {
         Text(
             title,
-            Modifier.padding(horizontal = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
+            Modifier.padding(horizontal = 8.dp),
+            style = MaterialTheme.calendarType.eventTitle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDecoration = strike(paint)

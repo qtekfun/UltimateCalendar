@@ -59,21 +59,26 @@ object Dimens {
     val drawerMaxWidth = 320.dp
 }
 
-/** Corner radii. Event chips are tighter than Material's cards, like Google Calendar's. */
+/** Corner radii of the calendar's own pieces, on top of [UltimateCalendarShapes]. */
 object CalendarShapes {
-    val eventChip = RoundedCornerShape(4.dp)
-    val card = RoundedCornerShape(12.dp)
-    val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    val snackbar = RoundedCornerShape(8.dp)
+    /** An event in the agenda or the time grid. */
+    val eventCorner = 12.dp
+
+    /** An event in a cell of the month, one line tall. */
+    val smallEventCorner = 6.dp
+    val eventChip = RoundedCornerShape(eventCorner)
+    val card = RoundedCornerShape(24.dp)
+    val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    val snackbar = RoundedCornerShape(16.dp)
 }
 
-/** The Material shape scale, tuned: small controls 8 dp, cards 12 dp, big surfaces 28 dp. */
+/** The Material shape scale, rounder than the default as in Material 3 Expressive. */
 internal val UltimateCalendarShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 /** Elevations: the calendar is mostly flat; only floating things lift. */

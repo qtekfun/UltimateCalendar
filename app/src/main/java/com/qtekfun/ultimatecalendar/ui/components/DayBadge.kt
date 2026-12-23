@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -39,7 +43,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * The day-of-month number in a circle. With [onClick] the whole 48 dp around it is the touch
+ * The day-of-month number in a circle, or a scalloped shape for today. With
+ * [onClick] the whole 48 dp around it is the touch
  * target; the circle is at least [Dimens.dayBadge] and grows with the font so the number never
  * clips. Talkback reads the full date, unless [announce] is false: the parent describes the day
  * (the Month cell), and saying it twice would be noise.
@@ -95,7 +100,7 @@ fun DayBadge(
         Box(
             Modifier
                 .size(rememberDayBadgeSize())
-                .clip(CircleShape)
+                .clip(if (state == DayBadgeState.TODAY) todayShape() else CircleShape)
                 .background(fill),
             contentAlignment = Alignment.Center
         ) {
@@ -107,6 +112,11 @@ fun DayBadge(
         }
     }
 }
+
+/** Today stands out by its outline too, not only by its color. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun todayShape(): Shape = MaterialShapes.Cookie9Sided.toShape()
 
 private const val DIMMED_ALPHA = 0.8f
 

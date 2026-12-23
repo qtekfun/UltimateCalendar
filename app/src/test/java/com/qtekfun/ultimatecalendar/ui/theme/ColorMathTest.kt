@@ -120,7 +120,11 @@ class ColorMathTest {
             eventChipColors(blue, display, dark, surface, black, 0xFF44474E.toInt())
 
         val confirmed = chip(EventDisplay.CONFIRMED)
-        assertEquals(blue, confirmed.container.toArgb())
+        // A pastel of the color with dark text of the same hue.
+        val fill = confirmed.container.toArgb()
+        assertTrue(ColorMath.luminance(fill) > ColorMath.luminance(blue))
+        assertTrue(confirmed.container.blue > confirmed.container.red)
+        assertTrue(confirmed.content.blue > confirmed.content.red)
         assertEquals(null, confirmed.border)
         assertFalse(confirmed.strikeThrough)
 
@@ -131,9 +135,11 @@ class ColorMathTest {
         assertTrue(chip(EventDisplay.DECLINED).strikeThrough)
         assertEquals(null, chip(EventDisplay.DECLINED).border)
 
-        // The dark theme tones a solid fill down toward the surface.
-        val dark = chip(EventDisplay.CONFIRMED, dark = true)
-        assertTrue(dark.container.toArgb() != blue)
+        // The dark theme turns it round: a deep fill and pale text.
+        val night = 0xFF15201C.toInt()
+        val dark = eventChipColors(blue, EventDisplay.CONFIRMED, true, night, white, white)
+        assertTrue(ColorMath.luminance(dark.container.toArgb()) < ColorMath.luminance(blue))
+        assertTrue(ColorMath.luminance(dark.content.toArgb()) > ColorMath.luminance(blue))
     }
 
     @Test
