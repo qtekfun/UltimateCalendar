@@ -41,9 +41,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlinx.coroutines.delay
-
-private const val CHECK_EVERY_MS = 5_000L
 
 @Composable
 internal fun StepSurface(done: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
@@ -137,12 +134,8 @@ internal fun OtherAppsCard(packages: List<String>, viewModel: FirstRunViewModel)
 @Composable
 internal fun TestReminderCard(viewModel: FirstRunViewModel) {
     val delivery by viewModel.delivery.collectAsStateWithLifecycle()
-    LaunchedEffect(delivery) {
-        if (delivery is TestDelivery.Waiting) {
-            delay(CHECK_EVERY_MS)
-            viewModel.checkTest()
-        }
-    }
+    val waiting = delivery is TestDelivery.Waiting
+    LaunchedEffect(waiting) { if (waiting) viewModel.followTest() }
     val title = stringResource(R.string.wizard_test_notification)
     StepSurface {
         StepTitle(R.string.wizard_test_title)
