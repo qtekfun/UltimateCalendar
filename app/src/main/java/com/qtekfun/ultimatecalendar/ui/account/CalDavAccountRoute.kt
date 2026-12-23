@@ -9,7 +9,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -22,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.data.source.caldav.CalDavAccountState
 import com.qtekfun.ultimatecalendar.ui.adaptive.ReadingPane
+import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 
 /**
  * Settings › Accounts › CalDAV (RF-12): the login while nobody is signed in, the account once
@@ -57,7 +57,7 @@ fun CalDavAccountRoute(
                 }
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = groupColors().background
     ) { padding ->
         ReadingPane(Modifier.padding(padding)) {
             when {

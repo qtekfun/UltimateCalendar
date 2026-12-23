@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
+import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 
 /** Rows are at least as tall as a touch target, and grow with the font. */
 internal val RowMinHeight = 56.dp
@@ -40,7 +41,7 @@ internal val RowMinHeight = 56.dp
 /** A rounded group of rows. */
 @Composable
 internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CalendarShapes.card, color = MaterialTheme.colorScheme.surface) {
+    Surface(shape = CalendarShapes.card, color = groupColors().card) {
         Column(Modifier.fillMaxWidth(), content = content)
     }
 }
@@ -48,7 +49,7 @@ internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 /** Between two rows of a card: the background shows through, as between an agenda's events. */
 @Composable
 internal fun RowGap() {
-    HorizontalDivider(thickness = Spacing.xs, color = MaterialTheme.colorScheme.surfaceContainerLow)
+    HorizontalDivider(thickness = Spacing.xs, color = groupColors().background)
 }
 
 @Composable

@@ -22,7 +22,7 @@ class ContrastAuditTest {
         "light" to LightColors,
         "dark" to DarkColors,
         "amoled" to DarkColors.toAmoled(),
-        "lifted" to darkColorScheme().lifted()
+        "wallpaper" to darkColorScheme().withSurfaces(PixelTones)
     )
 
     /** Hue every 30 degrees, three saturations, seven lightnesses, plus grays. */
@@ -150,6 +150,8 @@ class ContrastAuditTest {
                 "onSurfaceVariant/surface" to (s.onSurfaceVariant to s.surface),
                 "onSurface/container" to (s.onSurface to s.surfaceContainer),
                 "onSurfaceVariant/container" to (s.onSurfaceVariant to s.surfaceContainer),
+                "onSurface/highest" to (s.onSurface to s.surfaceContainerHighest),
+                "onSurfaceVariant/high" to (s.onSurfaceVariant to s.surfaceContainerHigh),
                 "onPrimary/primary" to (s.onPrimary to s.primary),
                 "onPrimaryContainer/primaryContainer" to
                     (s.onPrimaryContainer to s.primaryContainer),

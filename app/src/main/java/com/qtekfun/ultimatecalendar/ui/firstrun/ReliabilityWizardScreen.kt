@@ -42,6 +42,7 @@ import com.qtekfun.ultimatecalendar.domain.firstrun.SetupStep
 import com.qtekfun.ultimatecalendar.ui.adaptive.ReadingPane
 import com.qtekfun.ultimatecalendar.ui.settings.RestoreBackupButton
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
+import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 
 /**
  * The first-run wizard and the reliability steps (RF-01, RF-08): each step says why it is asked
@@ -57,7 +58,7 @@ fun ReliabilityWizardScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     // Permissions change in other screens and in the system's settings: read them again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
-    Scaffold(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) { padding ->
+    Scaffold(containerColor = groupColors().background) { padding ->
         ReadingPane(Modifier.padding(padding)) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
