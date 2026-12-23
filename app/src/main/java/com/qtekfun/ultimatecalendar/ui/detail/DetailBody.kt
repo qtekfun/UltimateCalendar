@@ -3,22 +3,25 @@
 
 package com.qtekfun.ultimatecalendar.ui.detail
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
@@ -35,13 +38,14 @@ import com.qtekfun.ultimatecalendar.domain.detail.EventDetail
 import com.qtekfun.ultimatecalendar.domain.model.AttendeeStatus
 import com.qtekfun.ultimatecalendar.ui.components.CalendarColorDot
 import com.qtekfun.ultimatecalendar.ui.components.SectionHeader
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 
 /**
- * Everything the event detail shows (RF-04), top to bottom: title, when, repetition, place and
- * video call, answer buttons (and whether the answer has left the phone), reminders, calendar,
- * description and attendees. A part with nothing to say is left out.
+ * Everything the event detail shows (RF-04), top to bottom: the head (title, when and repetition)
+ * in the event's color, video call, answer buttons (and whether the answer has left the phone),
+ * place, reminders, calendar, description and attendees. A part with nothing to say is left out.
  */
 @Composable
 internal fun DetailBody(
@@ -52,65 +56,104 @@ internal fun DetailBody(
     actions: DetailActions,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth()) {
-        Title(detail)
-        WhenRow(detail, words)
-        if (detail.repeat.isNotEmpty()) {
-            DetailRow(leading = { RowIcon(Icons.Filled.Refresh) }) {
-                Text(words.repeat(detail.repeat), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.detail_series_note),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Hero(detail, words)
+        Column(
+            Modifier
+                .widthIn(max = Dimens.readingMaxWidth)
+                .fillMaxWidth()
+                .padding(top = Spacing.s)
+        ) {
+            if (detail.joinUrl != null) JoinButton { actions.onOpenUri(detail.joinUrl) }
+            if (detail.canRespond) {
+                ResponseButtons(detail.self?.status, responding, actions.onRespond)
+                upload?.let { ReplyUploadLine(it, actions.onSendNow) }
             }
+            FactGroup(facts(detail, words, actions))
+            Description(detail, actions)
+            detail.attendees?.let { AttendeeSection(it, Modifier.padding(top = Spacing.s)) }
         }
-        Place(detail, actions)
-        if (detail.joinUrl != null) {
-            FilledTonalButton(
-                onClick = { actions.onOpenUri(detail.joinUrl) },
-                modifier = Modifier
-                    .padding(horizontal = Spacing.l, vertical = Spacing.s)
-                    .padding(start = Dimens.minTouch)
-                    .heightIn(min = Dimens.minTouch)
-            ) {
-                Icon(Icons.Filled.Call, contentDescription = null)
-                Text(
-                    stringResource(R.string.detail_join),
-                    modifier = Modifier.padding(start = Spacing.s)
-                )
-            }
-        }
-        if (detail.canRespond) {
-            ResponseButtons(detail.self?.status, responding, actions.onRespond)
-            upload?.let { ReplyUploadLine(it, actions.onSendNow) }
-        }
-        if (detail.reminders.isNotEmpty()) {
+    }
+}
+
+private fun facts(
+    detail: EventDetail,
+    words: DetailWords,
+    actions: DetailActions
+): List<@Composable () -> Unit> = buildList {
+    if (detail.location != null) add { Place(detail, actions) }
+    if (detail.reminders.isNotEmpty()) {
+        add {
             DetailRow(leading = { RowIcon(Icons.Filled.Notifications) }) {
                 detail.reminders.forEach {
                     Text(words.reminder(it), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
-        CalendarLine(detail)
-        Description(detail, actions)
-        detail.attendees?.let { AttendeeSection(it, Modifier.padding(top = Spacing.s)) }
+    }
+    if (detail.calendar != null) add { CalendarLine(detail) }
+}
+
+/** The title, when it is and how it repeats, on the event's color. */
+@Composable
+private fun Hero(detail: EventDetail, words: DetailWords) {
+    val colors = heroColors(detail)
+    Box(
+        Modifier.fillMaxWidth().background(colors.container, CalendarShapes.hero),
+        Alignment.TopCenter
+    ) {
+        Column(
+            Modifier
+                .widthIn(max = Dimens.readingMaxWidth)
+                .fillMaxWidth()
+                .padding(
+                    start = Spacing.xl,
+                    end = Spacing.xl,
+                    top = Spacing.s,
+                    bottom = Spacing.xl
+                ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Text(
+                detail.title.ifBlank { stringResource(R.string.detail_no_title) },
+                style = MaterialTheme.typography.headlineLarge,
+                color = colors.content,
+                modifier = Modifier.padding(bottom = Spacing.s).semantics { heading() }
+            )
+            words.whenLines(detail.time).forEach { line ->
+                Text(
+                    line,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.content
+                )
+            }
+            if (detail.repeat.isNotEmpty()) {
+                Text(
+                    words.repeat(detail.repeat),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.content
+                )
+                Text(
+                    stringResource(R.string.detail_series_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.content
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun Title(detail: EventDetail) {
-    DetailRow(leading = {
-        CalendarColorDot(
-            detail.color ?: MaterialTheme.colorScheme.primary.toArgb(),
-            size = Dimens.dotLarge
-        )
-    }) {
-        Text(
-            detail.title.ifBlank { stringResource(R.string.detail_no_title) },
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() }
-        )
+private fun JoinButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.s)
+            .heightIn(min = Dimens.answerButton)
+    ) {
+        Icon(Icons.Filled.Call, contentDescription = null)
+        Text(stringResource(R.string.detail_join), Modifier.padding(start = Spacing.s))
     }
 }
 
@@ -165,33 +208,12 @@ private fun Description(detail: EventDetail, actions: DetailActions) {
         }
     }
     SectionHeader(stringResource(R.string.detail_description))
-    SelectionContainer(Modifier.padding(horizontal = Spacing.l)) {
+    SelectionContainer(Modifier.padding(horizontal = Spacing.xl)) {
         Text(
             annotated,
             style = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface
             )
         )
-    }
-}
-
-@Composable
-private fun WhenRow(detail: EventDetail, words: DetailWords) {
-    DetailRow(leading = { RowIcon(Icons.Filled.DateRange) }) {
-        words.whenLines(detail.time).forEachIndexed { index, line ->
-            Text(
-                line,
-                style = if (index == 0) {
-                    MaterialTheme.typography.bodyLarge
-                } else {
-                    MaterialTheme.typography.bodyMedium
-                },
-                color = if (index == 0) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-        }
     }
 }

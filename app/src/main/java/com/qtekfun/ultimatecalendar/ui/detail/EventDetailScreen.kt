@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -103,6 +102,7 @@ fun EventDetailScreen(
                 title = {},
                 windowInsets = if (inPane) WindowInsets(0) else TopAppBarDefaults.windowInsets,
                 navigationIcon = { BackButton(onBack, inPane) },
+                colors = detailTopBarColors(loaded?.detail),
                 actions = {
                     if (loaded != null) {
                         DetailMenu(
@@ -151,7 +151,7 @@ private fun Loaded(
     val words = remember(configuration, resources) {
         DetailWords(ResourceWords(resources), configuration.locales[0])
     }
-    Column(Modifier.widthIn(max = Dimens.readingMaxWidth).fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         if (state.deleting) LinearProgressIndicator(Modifier.fillMaxWidth())
         DetailBody(
             state.detail,

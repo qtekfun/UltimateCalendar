@@ -6,6 +6,7 @@ package com.qtekfun.ultimatecalendar.ui.editor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -19,13 +20,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -47,10 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.editor.EditorRequest
-import com.qtekfun.ultimatecalendar.domain.editor.EventForm
-import com.qtekfun.ultimatecalendar.domain.recurrence.RecurrenceScope
 import com.qtekfun.ultimatecalendar.ui.components.CalendarSnackbarHost
 import com.qtekfun.ultimatecalendar.ui.components.EmptyState
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.Dimens
 import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 import java.time.ZoneId
@@ -155,24 +155,29 @@ private fun EditorBody(state: EditorUiState.Ready, device: ZoneId, actions: Edit
     ) {
         if (state.saving) LinearProgressIndicator(Modifier.fillMaxWidth())
         TitleField(form.title) { text -> actions.onEdit { it.copy(title = text) } }
-        TimeSection(form, device, actions.onEdit)
-        RepeatSection(form, actions.onEdit)
-        Divider()
-        GuestsSection(state, actions.guests, actions.onEdit)
-        Divider()
-        LocationAndDescription(form, actions.onEdit)
-        CalendarSection(state, actions.onEdit)
-        Divider()
-        ReminderSection(form, state.allDayMinute, actions.onEdit)
-        Divider()
+        EditorCard {
+            TimeSection(form, device, actions.onEdit)
+            RepeatSection(form, actions.onEdit)
+        }
+        EditorCard { GuestsSection(state, actions.guests, actions.onEdit) }
+        EditorCard {
+            LocationAndDescription(form, actions.onEdit)
+            CalendarSection(state, actions.onEdit)
+        }
+        EditorCard { ReminderSection(form, state.allDayMinute, actions.onEdit) }
         // A little room so the last row is not under the navigation bar or the keyboard.
         Box(Modifier.padding(bottom = Spacing.xxl))
     }
 }
 
+/** Fields that belong together, on one rounded card. */
 @Composable
-private fun Divider() {
-    HorizontalDivider(Modifier.padding(vertical = Spacing.s))
+private fun EditorCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        shape = CalendarShapes.card,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) { Column(Modifier.padding(vertical = Spacing.s), content = content) }
 }
 
 @Composable

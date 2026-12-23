@@ -124,5 +124,5 @@ Material 3 Expressive, the design language of the Pixel apps, with no Google ser
 - [x] **T44 Navigation**: floating bar with the views and "+" on phones; large title in the header; the drawer keeps calendars and settings.
 - [x] **T45 Agenda and Month**: events of a day as one group of cards; month without lines and the chosen day below.
 - [x] **T46 Day and Week**: softer grid, week strip, clearer current time.
-- [ ] **T47 Detail, invitations and editor**: header in the event's color, facts in cards, large answer buttons.
+- [x] **T47 Detail, invitations and editor**: header in the event's color, facts in cards, large answer buttons.
 - [ ] **T48 Settings, wizard, tablet and widgets**, and new store screenshots.

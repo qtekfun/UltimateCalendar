@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
+import com.qtekfun.ultimatecalendar.ui.theme.Spacing
 
 /** Rows are at least as tall as a touch target, and grow with the font. */
 internal val RowMinHeight = 56.dp
@@ -39,7 +39,7 @@ internal val RowMinHeight = 56.dp
 /** A rounded group of rows. */
 @Composable
 internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(shape = CalendarShapes.card, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth(), content = content)
     }
 }
@@ -49,8 +49,8 @@ internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() }
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = Spacing.s, top = Spacing.s).semantics { heading() }
     )
 }
 
