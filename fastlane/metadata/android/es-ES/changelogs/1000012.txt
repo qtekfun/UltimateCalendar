@@ -1,0 +1,5 @@
+Nuevo aspecto para los widgets de la pantalla de inicio.
+
+- Agenda: la fecha va al lado de los eventos de cada día, así que caben más.
+- Mes: barras con el título de cada evento y "+N" para los que no caben. Los widgets pequeños siguen con puntos.
+- Un botón claro para crear un evento en los dos y colores de tu fondo de pantalla.

@@ -11,6 +11,15 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.12] - 2026-12-24
+
+The home screen widgets, redesigned.
+
+### Changed
+- The Agenda widget shows the date beside the first event of each day, and names the month when it changes.
+- The Month widget shows bars with the title of each event, as many as fit, and "+N" for the rest. Small ones keep the dots.
+- Both widgets have a filled button for a new event, and take the wallpaper's tint and the launcher's corners. Their previews in the picker match.
+
 ## [1.0.0-rc.11] - 2026-12-23
 
 Color also on phones whose dark theme is almost black.
