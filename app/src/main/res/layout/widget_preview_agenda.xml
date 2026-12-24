@@ -11,50 +11,130 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/widget_preview_today"
-        android:textColor="@color/widget_preview_accent"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="0dp">
 
-    <TextView
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:text="@string/widget_preview_today"
+            android:textColor="@color/widget_preview_text"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_add_fill"
+            android:backgroundTint="@color/widget_preview_container"
+            android:importantForAccessibility="no"
+            android:scaleType="center"
+            android:src="@drawable/ic_widget_add"
+            android:tint="@color/widget_preview_on_container" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:background="@drawable/widget_event_fill"
-        android:backgroundTint="@color/widget_preview_blue"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
-        android:singleLine="true"
-        android:text="@string/widget_preview_event_1"
-        android:textColor="@color/widget_preview_on_blue"
-        android:textSize="13sp" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <TextView
+        <LinearLayout
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:text="@string/widget_preview_weekday"
+                android:textColor="@color/widget_preview_accent"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/today_badge"
+                android:backgroundTint="@color/widget_preview_accent"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/widget_preview_day"
+                android:textColor="@color/widget_preview_background"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_event_fill"
+            android:backgroundTint="@color/widget_preview_blue"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:singleLine="true"
+            android:text="@string/widget_preview_event_1"
+            android:textColor="@color/widget_preview_on_blue"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:background="@drawable/widget_event_fill"
-        android:backgroundTint="@color/widget_preview_green"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
-        android:singleLine="true"
-        android:text="@string/widget_preview_event_2"
-        android:textColor="@color/widget_preview_on_green"
-        android:textSize="13sp" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <TextView
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_event_fill"
+            android:backgroundTint="@color/widget_preview_green"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:singleLine="true"
+            android:text="@string/widget_preview_event_2"
+            android:textColor="@color/widget_preview_on_green"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:background="@drawable/widget_event_fill"
-        android:backgroundTint="@color/widget_preview_pink"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
-        android:singleLine="true"
-        android:text="@string/widget_preview_event_3"
-        android:textColor="@color/widget_preview_on_pink"
-        android:textSize="13sp" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_event_fill"
+            android:backgroundTint="@color/widget_preview_pink"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:singleLine="true"
+            android:text="@string/widget_preview_event_3"
+            android:textColor="@color/widget_preview_on_pink"
+            android:textSize="13sp" />
+    </LinearLayout>
 </LinearLayout>

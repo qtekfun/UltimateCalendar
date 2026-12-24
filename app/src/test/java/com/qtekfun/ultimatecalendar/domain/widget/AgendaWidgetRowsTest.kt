@@ -51,11 +51,15 @@ class AgendaWidgetRowsTest {
         return AgendaWidgetRows.build(days, today, now, max)
     }
 
-    private fun titles(rows: List<AgendaWidgetRow>) = rows.map {
+    /** The rows as text; the date beside an event reads as "#date" before its title. */
+    private fun titles(rows: List<AgendaWidgetRow>) = rows.flatMap {
         when (it) {
-            is AgendaWidgetRow.Day -> "#${it.date}"
-            is AgendaWidgetRow.Event -> it.entry.instance.title
-            is AgendaWidgetRow.More -> "+${it.count}"
+            is AgendaWidgetRow.Month -> listOf("${it.month}")
+
+            is AgendaWidgetRow.Event ->
+                listOfNotNull(it.day?.let { day -> "#${day.date}" }, it.entry.instance.title)
+
+            is AgendaWidgetRow.More -> listOf("+${it.count}")
         }
     }
 
@@ -68,7 +72,7 @@ class AgendaWidgetRowsTest {
     }
 
     @Test
-    fun `days with events get a header and all-day events come first`() {
+    fun `the first event of a day carries its date and all-day events come first`() {
         val result = rows(
             listOf(
                 timed(1, "Lunch", "2026-10-06T12:00:00Z", "2026-10-06T13:00:00Z"),
@@ -81,10 +85,33 @@ class AgendaWidgetRowsTest {
             listOf("#2026-10-06", "Holiday", "Lunch", "#2026-10-07", "Dinner"),
             titles(result)
         )
-        assertEquals(AgendaWidgetRow.Day(today, isToday = true, isTomorrow = false), result[0])
         assertEquals(
-            AgendaWidgetRow.Day(today.plusDays(1), isToday = false, isTomorrow = true),
-            result[3]
+            listOf(
+                AgendaWidgetDay(today, isToday = true, isTomorrow = false),
+                null,
+                AgendaWidgetDay(today.plusDays(1), isToday = false, isTomorrow = true)
+            ),
+            result.map { (it as AgendaWidgetRow.Event).day }
+        )
+        assertEquals(
+            WidgetTap.OpenDay(today),
+            (result.first() as AgendaWidgetRow.Event).day?.tap
+        )
+    }
+
+    @Test
+    fun `a month other than the current one is named once, before its first event`() {
+        val result = rows(
+            listOf(
+                timed(1, "A", "2026-10-30T09:00:00Z", "2026-10-30T10:00:00Z"),
+                timed(2, "B", "2026-11-02T09:00:00Z", "2026-11-02T10:00:00Z"),
+                timed(3, "C", "2026-11-03T09:00:00Z", "2026-11-03T10:00:00Z")
+            )
+        )
+
+        assertEquals(
+            listOf("#2026-10-30", "A", "2026-11", "#2026-11-02", "B", "#2026-11-03", "C"),
+            titles(result)
         )
     }
 
@@ -118,7 +145,7 @@ class AgendaWidgetRowsTest {
     }
 
     @Test
-    fun `a day left without events has no header`() {
+    fun `a day left without events is not listed`() {
         val over = rows(listOf(timed(1, "Over", "2026-10-06T06:00:00Z", "2026-10-06T07:00:00Z")))
 
         assertTrue(over.isEmpty())
@@ -138,7 +165,7 @@ class AgendaWidgetRowsTest {
     }
 
     @Test
-    fun `the limit may end exactly at a day and no header is left alone`() {
+    fun `the limit may end exactly at a day and no date is left alone`() {
         val events = listOf(
             timed(1, "A", "2026-10-07T09:00:00Z", "2026-10-07T10:00:00Z"),
             timed(2, "B", "2026-10-07T11:00:00Z", "2026-10-07T12:00:00Z"),
@@ -161,7 +188,7 @@ class AgendaWidgetRowsTest {
             "2026-10-07T10:00:00Z",
             AttendeeStatus.NEEDS_ACTION
         )
-        val event = rows(listOf(invite))[1] as AgendaWidgetRow.Event
+        val event = rows(listOf(invite)).single() as AgendaWidgetRow.Event
 
         assertTrue(event.entry.isPending)
         assertTrue(event.tap is WidgetTap.OpenEvent)

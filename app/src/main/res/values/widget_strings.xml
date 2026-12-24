@@ -20,6 +20,8 @@
         <item quantity="other">+%1$d more events</item>
     </plurals>
     <string name="widget_preview_today">Tue, 6 Oct</string>
+    <string name="widget_preview_weekday">Tue</string>
+    <string name="widget_preview_day">6</string>
     <string name="widget_preview_event_1">9:00  Team meeting</string>
     <string name="widget_preview_event_2">13:30  Lunch with Sam</string>
     <string name="widget_preview_event_3">18:00  Yoga class</string>

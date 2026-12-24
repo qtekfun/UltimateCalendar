@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 
 class MonthWidgetsTest {
     private val zone = ZoneId.of("Europe/Madrid")
@@ -43,11 +42,8 @@ class MonthWidgetsTest {
         )
     }
 
-    private fun build(
-        instances: List<EventInstance>,
-        markers: Int = 3,
-        first: DayOfWeek = DayOfWeek.MONDAY
-    ) = MonthWidgets.build(october, today, first, zone, instances, colors, markers)
+    private fun build(instances: List<EventInstance>, first: DayOfWeek = DayOfWeek.MONDAY) =
+        MonthWidgets.build(october, today, first, zone, instances, colors)
 
     private fun cell(model: MonthWidgetModel, day: String) =
         model.weeks.flatten().first { it.date == LocalDate.parse(day) }
@@ -81,33 +77,19 @@ class MonthWidgetsTest {
     }
 
     @Test
-    fun `a day with events gets a marker per event in the event or calendar color`() {
+    fun `a day with events lists its events in the event or calendar color`() {
         val model = build(listOf(at("2026-10-08", 9, 1), at("2026-10-08", 11, 2, color = 5)))
         val day = cell(model, "2026-10-08")
 
-        assertEquals(listOf(calendarColor, 5), day.markers.map { it.color })
+        assertEquals(listOf(calendarColor, 5), day.events.map { it.color })
         assertEquals(2, day.eventCount)
-        assertEquals(0, day.overflow)
+        assertEquals(listOf("E1", "E2"), day.events.map { it.title })
         assertEquals(WidgetTap.OpenDay(LocalDate.parse("2026-10-08")), day.tap)
-        assertTrue(cell(model, "2026-10-09").markers.isEmpty())
+        assertTrue(cell(model, "2026-10-09").events.isEmpty())
     }
 
     @Test
-    fun `events beyond the markers that fit are counted as overflow`() {
-        val events = (1..5).map { at("2026-10-08", 8 + it, it.toLong()) }
-
-        val three = cell(build(events, markers = 3), "2026-10-08")
-        val one = cell(build(events, markers = 1), "2026-10-08")
-
-        assertEquals(3, three.markers.size)
-        assertEquals(2, three.overflow)
-        assertEquals(5, three.eventCount)
-        assertEquals(1, one.markers.size)
-        assertEquals(4, one.overflow)
-    }
-
-    @Test
-    fun `pending invitations are outlined markers and flag the day, all-day events lead`() {
+    fun `pending invitations flag the day, all-day events lead`() {
         val allDay = EventInstance(
             EventId(9),
             CalendarId(1),
@@ -118,8 +100,8 @@ class MonthWidgetsTest {
         val model = build(listOf(at("2026-10-08", 9, 1, AttendeeStatus.NEEDS_ACTION), allDay))
         val day = cell(model, "2026-10-08")
 
-        assertEquals(listOf(7, calendarColor), day.markers.map { it.color })
-        assertEquals(listOf(false, true), day.markers.map { it.pending })
+        assertEquals(listOf(7, calendarColor), day.events.map { it.color })
+        assertEquals(listOf(null, AttendeeStatus.NEEDS_ACTION), day.events.map { it.status })
         assertTrue(day.hasPending)
         assertFalse(cell(model, "2026-10-09").hasPending)
     }
@@ -159,6 +141,21 @@ class MonthWidgetsTest {
     }
 
     @Test
+    fun `the year is only named when it is not the current one`() {
+        fun showsYear(month: YearMonth) = MonthWidgets.build(
+            month,
+            today,
+            DayOfWeek.MONDAY,
+            zone,
+            emptyList(),
+            colors
+        ).showsYear
+
+        assertFalse(showsYear(october))
+        assertTrue(showsYear(YearMonth.of(2027, 1)))
+    }
+
+    @Test
     fun `the month shown moves by the offset and is clamped`() {
         assertEquals(october, MonthWidgets.shown(today, 0))
         assertEquals(YearMonth.of(2026, 9), MonthWidgets.shown(today, -1))
@@ -167,20 +164,5 @@ class MonthWidgetsTest {
         assertEquals(YearMonth.of(2016, 10), MonthWidgets.shown(today, -100_000))
         assertEquals(-120, MonthWidgets.clampOffset(-121))
         assertEquals(7, MonthWidgets.clampOffset(7))
-    }
-
-    @Test
-    fun `taller cells hold more markers, from one to three`() {
-        assertEquals(1, MonthWidgets.markerCount(0))
-        assertEquals(1, MonthWidgets.markerCount(39))
-        assertEquals(2, MonthWidgets.markerCount(40))
-        assertEquals(2, MonthWidgets.markerCount(51))
-        assertEquals(3, MonthWidgets.markerCount(52))
-        assertEquals(3, MonthWidgets.markerCount(400))
-    }
-
-    @Test
-    fun `a cell shows at least one marker`() {
-        assertThrows<IllegalArgumentException> { build(emptyList(), markers = 0) }
     }
 }

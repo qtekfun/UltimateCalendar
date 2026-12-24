@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.Parcel
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,17 +22,19 @@ import com.qtekfun.ultimatecalendar.domain.model.CalendarId
 import com.qtekfun.ultimatecalendar.domain.model.EventId
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.domain.model.EventTime
+import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetDay
 import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
+import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgetRoom
 import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgets
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetPalette
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,6 +46,11 @@ import org.junit.Test
 class WidgetViewsTest {
     private companion object {
         const val WIDGET_PX = 1000
+
+        /** Half of what one call to the system may carry. */
+        const val MAX_BYTES = 512 * 1024
+        val LARGE = MonthWidgetRoom(380, 900)
+        val SMALL = MonthWidgetRoom(200, 220)
     }
 
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -78,32 +86,43 @@ class WidgetViewsTest {
         selfStatus = status
     )
 
+    private fun style(palette: WidgetPalette) = WidgetStyle(context, palette, formats)
+
+    private fun month(month: YearMonth, instances: List<EventInstance>) = MonthWidgets.build(
+        month,
+        today,
+        DayOfWeek.MONDAY,
+        zone,
+        instances,
+        emptyMap()
+    )
+
+    private fun cell(view: View, week: Int, day: Int): View {
+        val weeks = view.findViewById<ViewGroup>(R.id.month_weeks)
+        return (weeks.getChildAt(week) as ViewGroup).getChildAt(day)
+    }
+
     @Test
-    fun theMonthWidgetInflatesWithItsGrid() {
-        val instances = listOf(instance("Standup"), instance("Review", AttendeeStatus.NEEDS_ACTION))
-        val model = MonthWidgets.build(
-            YearMonth.of(2026, 10),
-            today,
-            DayOfWeek.MONDAY,
-            zone,
-            instances,
-            emptyMap(),
-            maxMarkers = 1
+    fun theMonthWidgetInflatesWithItsGridAndTheTitlesOfItsEvents() {
+        val instances = listOf(
+            instance("Standup"),
+            instance("Review", AttendeeStatus.NEEDS_ACTION),
+            instance("Lunch")
         )
+        val model = month(YearMonth.of(2026, 10), instances)
 
         listOf(light, amoled).forEach { palette ->
-            val view = apply(MonthWidgetViews.grid(context, 7, model, palette, formats))
-            val texts = view.texts()
+            val view = apply(MonthWidgetViews.grid(style(palette), 7, model, LARGE))
+            // Tuesday 6, in the second week.
+            val today = cell(view, 1, 1)
 
-            assertTrue(texts.contains("6"))
-            assertTrue(texts.any { it.startsWith("+") })
-            assertNotNull(view.findViewById<View>(R.id.cell_0_0))
+            assertEquals(listOf("6", "Lunch", "Review", "Standup"), today.texts())
 
-            // The shape behind today's number (Tuesday 6, second week) is as large as the number.
+            // The shape behind today's number is as large as the number.
             val exactly = View.MeasureSpec.makeMeasureSpec(WIDGET_PX, View.MeasureSpec.EXACTLY)
             view.measure(exactly, exactly)
-            val number = view.findViewById<View>(R.id.cell_1_1_day)
-            val badge = view.findViewById<View>(R.id.cell_1_1_today)
+            val number = today.findViewById<View>(R.id.cell_day)
+            val badge = today.findViewById<View>(R.id.cell_today)
             assertEquals(View.VISIBLE, badge.visibility)
             assertTrue(number.measuredWidth > 1)
             assertEquals(number.measuredWidth, badge.measuredWidth)
@@ -112,23 +131,87 @@ class WidgetViewsTest {
     }
 
     @Test
-    fun aSixWeekMonthShowsAllSixRowsAndAFiveWeekOneHidesTheLast() {
-        fun lastRowVisibility(month: YearMonth): Int {
-            val model = MonthWidgets.build(
-                month,
-                today,
-                DayOfWeek.MONDAY,
-                zone,
-                emptyList(),
-                emptyMap(),
-                maxMarkers = 3
-            )
-            return apply(MonthWidgetViews.grid(context, 7, model, light, formats))
-                .findViewById<View>(R.id.week_row_5).visibility
-        }
+    fun aSmallMonthWidgetDrawsDotsAndTheCountOfTheRest() {
+        val model = month(YearMonth.of(2026, 10), List(5) { instance("E$it") })
 
-        assertEquals(View.VISIBLE, lastRowVisibility(YearMonth.of(2026, 8)))
-        assertEquals(View.GONE, lastRowVisibility(YearMonth.of(2026, 10)))
+        val view = apply(MonthWidgetViews.grid(style(light), 7, model, SMALL))
+        val today = cell(view, 1, 1)
+
+        assertEquals(listOf("6", "+4"), today.texts())
+        assertEquals(2, today.findViewById<ViewGroup>(R.id.cell_dots).childCount)
+        assertEquals(View.GONE, view.findViewById<View>(R.id.widget_add_button).visibility)
+    }
+
+    @Test
+    fun whatIsDrawnOfAFullDayFitsInItsCell() {
+        val model = month(YearMonth.of(2026, 10), List(9) { instance("E$it") })
+        val density = context.resources.displayMetrics.density
+        val scale = context.resources.configuration.fontScale
+
+        // Dots, two lines, three lines and more.
+        listOf(260, 380, 441, 600).forEach { height ->
+            val room = MonthWidgetRoom(374, height, scale)
+            val view = apply(MonthWidgetViews.grid(style(light), 7, model, room))
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(
+                    (room.widthDp * density).toInt(),
+                    View.MeasureSpec.EXACTLY
+                ),
+                View.MeasureSpec.makeMeasureSpec(
+                    (height * density).toInt(),
+                    View.MeasureSpec.EXACTLY
+                )
+            )
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+
+            val today = cell(view, 1, 1)
+            val events = listOf(R.id.cell_bars, R.id.cell_dots)
+                .map { today.findViewById<ViewGroup>(it) }
+                .single { it.visibility == View.VISIBLE }
+            val last = events.getChildAt(events.childCount - 1) as TextView
+            assertTrue(last.text.startsWith("+"))
+            // "+N" has nothing below its baseline.
+            val bottom = events.top + last.top + last.baseline
+            assertTrue("$height dp: $bottom of ${today.height}", bottom <= today.height)
+            assertTrue("$height dp", last.width >= last.paint.measureText("${last.text}"))
+        }
+    }
+
+    @Test
+    fun drawingAnotherMonthOverTheLastOneLeavesOnlyItsWeeks() {
+        fun grid(month: YearMonth) =
+            MonthWidgetViews.grid(style(light), 7, month(month, emptyList()), LARGE)
+
+        fun weeks(view: View) = view.findViewById<ViewGroup>(R.id.month_weeks).childCount
+
+        val view = apply(grid(YearMonth.of(2026, 8)))
+        assertEquals(6, weeks(view))
+        grid(YearMonth.of(2026, 10)).reapply(context, view)
+        assertEquals(5, weeks(view))
+    }
+
+    @Test
+    fun aFullMonthForBothOrientationsFitsInOneCallToTheSystem() {
+        val instances = (1..31).flatMap { day ->
+            val shift = Duration.ofDays(day - 6L)
+            List(6) {
+                val base = instance("A long enough title $it")
+                val time = base.time as EventTime.Timed
+                base.copy(
+                    time = time.copy(start = time.start + shift, end = time.end + shift)
+                )
+            }
+        }
+        val model = month(YearMonth.of(2026, 10), instances)
+        fun grid() = MonthWidgetViews.grid(style(light), 7, model, LARGE)
+
+        val parcel = Parcel.obtain()
+        try {
+            RemoteViews(grid(), grid()).writeToParcel(parcel, 0)
+            assertTrue("${parcel.dataSize()} bytes", parcel.dataSize() < MAX_BYTES)
+        } finally {
+            parcel.recycle()
+        }
     }
 
     @Test
@@ -143,15 +226,12 @@ class WidgetViewsTest {
             null
         )
 
+        val first = AgendaWidgetDay(today, isToday = true, isTomorrow = false)
         val event =
-            apply(AgendaWidgetViews.event(context, AgendaWidgetRow.Event(entry), light, formats))
-        val day = apply(
-            AgendaWidgetViews.day(
-                context,
-                AgendaWidgetRow.Day(today, isToday = true, isTomorrow = false),
-                light,
-                formats
-            )
+            apply(AgendaWidgetViews.event(style(light), AgendaWidgetRow.Event(entry, first)))
+        val second = apply(AgendaWidgetViews.event(style(light), AgendaWidgetRow.Event(entry)))
+        val month = apply(
+            AgendaWidgetViews.month(style(light), AgendaWidgetRow.Month(YearMonth.of(2026, 11)))
         )
         val message = apply(AgendaWidgetViews.message(context, "Nothing", amoled))
 
@@ -163,7 +243,20 @@ class WidgetViewsTest {
                 R.id.event_root
             ).contentDescription.toString().contains("Standup")
         )
-        assertTrue(day.texts().single().contains("6"))
+        assertTrue(event.texts().contains("6"))
+        assertEquals(View.VISIBLE, event.findViewById<View>(R.id.day_root).visibility)
+        assertEquals(View.INVISIBLE, second.findViewById<View>(R.id.day_root).visibility)
+        assertTrue(month.texts().single().contains("2026"))
+
+        // The shape behind today's number is as large as the number.
+        event.measure(
+            View.MeasureSpec.makeMeasureSpec(WIDGET_PX, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val number = event.findViewById<View>(R.id.day_number)
+        val badge = event.findViewById<View>(R.id.day_today)
+        assertEquals(number.measuredWidth, badge.measuredWidth)
+        assertEquals(number.measuredHeight, badge.measuredHeight)
         assertEquals(listOf("Nothing"), message.texts())
     }
 
@@ -176,7 +269,7 @@ class WidgetViewsTest {
             )
             val entry = AgendaEntry(instance("Standup", status), slot, 0xFF2E7D32.toInt(), null)
             return apply(
-                AgendaWidgetViews.event(context, AgendaWidgetRow.Event(entry), light, formats)
+                AgendaWidgetViews.event(style(light), AgendaWidgetRow.Event(entry))
             )
         }
 
@@ -212,7 +305,7 @@ class WidgetViewsTest {
             null
         )
         val view =
-            apply(AgendaWidgetViews.event(context, AgendaWidgetRow.Event(entry), light, formats))
+            apply(AgendaWidgetViews.event(style(light), AgendaWidgetRow.Event(entry)))
         view.measure(
             View.MeasureSpec.makeMeasureSpec(WIDGET_PX, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -231,5 +324,17 @@ class WidgetViewsTest {
         val view = apply(MonthWidgetViews.message(context, "No access", light))
 
         assertEquals(listOf("No access"), view.texts())
+    }
+
+    /** A launcher inflates them as RemoteViews, which only take some kinds of view. */
+    @Test
+    fun thePickersPreviewsAndTheLoadingViewInflate() {
+        listOf(
+            R.layout.widget_preview_agenda,
+            R.layout.widget_preview_month,
+            R.layout.widget_loading
+        ).forEach { layout ->
+            assertTrue(apply(RemoteViews(context.packageName, layout)).texts().isNotEmpty())
+        }
     }
 }

@@ -9,14 +9,12 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.data.calendar.CalendarRepository
 import com.qtekfun.ultimatecalendar.data.settings.SettingsRepository
 import com.qtekfun.ultimatecalendar.data.widget.WidgetDataLoader
 import com.qtekfun.ultimatecalendar.data.widget.WidgetLoad
 import com.qtekfun.ultimatecalendar.domain.navigation.ViewPeriods
-import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgets
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetRefreshTimes
 import com.qtekfun.ultimatecalendar.notify.SystemZone
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -70,51 +68,42 @@ class WidgetRefresher @Inject constructor(
     @Suppress("DEPRECATION")
     suspend fun refreshAgenda(ids: IntArray) {
         if (ids.isEmpty()) return
-        val palette = WidgetTheme.palette(context, settings.current())
-        val zoneNow = zone.current()
-        val formats = WidgetFormats(context, zoneNow)
-        val today = ViewPeriods.today(clock, zoneNow)
+        val style = style()
+        val today = ViewPeriods.today(clock, zone.current())
         ids.forEach { id ->
-            manager.updateAppWidget(
-                id,
-                AgendaWidgetViews.frame(context, id, today, palette, formats)
-            )
+            manager.updateAppWidget(id, AgendaWidgetViews.frame(style, id, today))
         }
         manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
     }
 
     suspend fun refreshMonth(ids: IntArray) {
         if (ids.isEmpty()) return
-        val palette = WidgetTheme.palette(context, settings.current())
-        val formats = WidgetFormats(context, zone.current())
+        val style = style()
         ids.forEach { id ->
-            val markers = MonthWidgets.markerCount(cellHeightDp(manager.getAppWidgetOptions(id)))
-            val views = when (val load = loader.month(state.offset(id), markers)) {
-                is WidgetLoad.Loaded -> MonthWidgetViews.grid(
-                    context,
+            val views = when (val load = loader.month(state.offset(id))) {
+                is WidgetLoad.Loaded -> MonthWidgetSizes.draw(
+                    style,
                     id,
                     load.value,
-                    palette,
-                    formats
+                    manager.getAppWidgetOptions(id)
                 )
 
-                WidgetLoad.NoPermission ->
-                    MonthWidgetViews.message(
-                        context,
-                        context.getString(R.string.widget_no_permission),
-                        palette
-                    )
+                WidgetLoad.NoPermission -> message(style, R.string.widget_no_permission)
 
-                WidgetLoad.Failed ->
-                    MonthWidgetViews.message(
-                        context,
-                        context.getString(R.string.widget_failed),
-                        palette
-                    )
+                WidgetLoad.Failed -> message(style, R.string.widget_failed)
             }
             manager.updateAppWidget(id, views)
         }
     }
+
+    private suspend fun style() = WidgetStyle(
+        context,
+        WidgetTheme.palette(context, settings.current()),
+        WidgetFormats(context, zone.current())
+    )
+
+    private fun message(style: WidgetStyle, text: Int) =
+        MonthWidgetViews.message(context, context.getString(text), style.palette)
 
     /** Sets the one alarm of the next midnight; none when no widget is on the home screen. */
     fun scheduleMidnight() {
@@ -144,18 +133,7 @@ class WidgetRefresher @Inject constructor(
     private fun idsOf(provider: Class<*>): IntArray =
         manager.getAppWidgetIds(ComponentName(context, provider))
 
-    private fun cellHeightDp(options: Bundle): Int {
-        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-            .takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
-        return (height - CHROME_DP) / ASSUMED_ROWS
-    }
-
     private companion object {
         const val DEBOUNCE_MS = 1_000L
-        const val DEFAULT_HEIGHT_DP = 250
-
-        /** The title bar, the weekday row and the padding, and the rows a month usually has. */
-        const val CHROME_DP = 70
-        const val ASSUMED_ROWS = 5
     }
 }

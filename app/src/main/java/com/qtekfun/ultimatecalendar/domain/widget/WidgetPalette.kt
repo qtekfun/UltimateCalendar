@@ -5,16 +5,19 @@ package com.qtekfun.ultimatecalendar.domain.widget
 
 /** The system's tonal colors (Android 12+), as the widget needs them; ARGB. */
 data class DynamicTones(
-    val neutral50: Int,
+    val neutralVariant50: Int,
     val neutral100: Int,
-    val neutral800: Int,
+    val neutralVariant800: Int,
     val neutral900: Int,
     val neutralVariant200: Int,
     val neutralVariant700: Int,
     val accent0: Int,
+    val accent100: Int,
     val accent200: Int,
     val accent600: Int,
-    val accent800: Int
+    val accent700: Int,
+    val accent800: Int,
+    val accent900: Int
 )
 
 /** The colors of a widget (ARGB), light, dark or AMOLED, from the wallpaper when it can. */
@@ -24,6 +27,9 @@ data class WidgetPalette(
     val secondaryText: Int,
     val accent: Int,
     val onAccent: Int,
+    /** The fill of the "+" button and what is drawn on it. */
+    val accentContainer: Int,
+    val onAccentContainer: Int,
     val dark: Boolean
 ) {
     companion object {
@@ -34,6 +40,8 @@ data class WidgetPalette(
             secondaryText = 0xFF3F4D48.toInt(),
             accent = 0xFF006B5D.toInt(),
             onAccent = 0xFFFFFFFF.toInt(),
+            accentContainer = 0xFF9EF2DF.toInt(),
+            onAccentContainer = 0xFF00201B.toInt(),
             dark = false
         )
         private val FALLBACK_DARK = WidgetPalette(
@@ -42,6 +50,8 @@ data class WidgetPalette(
             secondaryText = 0xFFB9CAC3.toInt(),
             accent = 0xFF82D8C6.toInt(),
             onAccent = 0xFF00382F.toInt(),
+            accentContainer = 0xFF005046.toInt(),
+            onAccentContainer = 0xFF9EF2DF.toInt(),
             dark = true
         )
 
@@ -56,20 +66,24 @@ data class WidgetPalette(
 
                 dark -> WidgetPalette(
                     // Not the darkest one: the wallpaper's tint would be lost (AMOLED is for black).
-                    tones.neutral800,
+                    tones.neutralVariant800,
                     tones.neutral100,
                     tones.neutralVariant200,
                     tones.accent200,
                     tones.accent800,
+                    tones.accent700,
+                    tones.accent100,
                     dark = true
                 )
 
                 else -> WidgetPalette(
-                    tones.neutral50,
+                    tones.neutralVariant50,
                     tones.neutral900,
                     tones.neutralVariant700,
                     tones.accent600,
                     tones.accent0,
+                    tones.accent100,
+                    tones.accent900,
                     dark = false
                 )
             }

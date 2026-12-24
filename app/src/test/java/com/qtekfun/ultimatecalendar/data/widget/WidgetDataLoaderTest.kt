@@ -118,18 +118,18 @@ class WidgetDataLoaderTest {
     fun `the month marks the days of its events in the calendar color`() = runTest {
         add(work, "Dentist", "2026-10-15T08:00:00Z")
 
-        val loaded = loader().month(offset = 0, markers = 3) as WidgetLoad.Loaded
+        val loaded = loader().month(offset = 0) as WidgetLoad.Loaded
         val day = loaded.value.weeks.flatten().first { it.date == LocalDate.parse("2026-10-15") }
 
         assertEquals(YearMonth.of(2026, 10), loaded.value.month)
-        assertEquals(listOf(0xFF0B63CE.toInt()), day.markers.map { it.color })
+        assertEquals(listOf(0xFF0B63CE.toInt()), day.events.map { it.color })
     }
 
     @Test
     fun `the month follows the offset and reads that month's events`() = runTest {
         add(work, "Next month", "2026-11-10T08:00:00Z")
 
-        val loaded = loader().month(offset = 1, markers = 1) as WidgetLoad.Loaded
+        val loaded = loader().month(offset = 1) as WidgetLoad.Loaded
         val day = loaded.value.weeks.flatten().first { it.date == LocalDate.parse("2026-11-10") }
 
         assertEquals(YearMonth.of(2026, 11), loaded.value.month)
@@ -155,8 +155,8 @@ class WidgetDataLoaderTest {
 
         assertEquals(WidgetLoad.NoPermission, loader(failing(denied, true)).agenda())
         assertEquals(WidgetLoad.NoPermission, loader(failing(denied, false)).agenda())
-        assertEquals(WidgetLoad.NoPermission, loader(failing(denied, true)).month(0, 3))
+        assertEquals(WidgetLoad.NoPermission, loader(failing(denied, true)).month(0))
         assertEquals(WidgetLoad.Failed, loader(failing(gone, true)).agenda())
-        assertEquals(WidgetLoad.Failed, loader(failing(gone, false)).month(0, 3))
+        assertEquals(WidgetLoad.Failed, loader(failing(gone, false)).month(0))
     }
 }
