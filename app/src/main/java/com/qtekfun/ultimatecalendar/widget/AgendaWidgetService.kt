@@ -35,18 +35,20 @@ private class AgendaViewsFactory(private val context: Context) :
     RemoteViewsService.RemoteViewsFactory {
     private val entry = WidgetEntryPoint.of(context)
     private var items: List<ListItem> = emptyList()
-    private var palette: WidgetPalette = WidgetPalette.of(
-        dark = false,
-        amoled = false,
-        tones = null
+    private var style = WidgetStyle(
+        context,
+        WidgetPalette.of(dark = false, amoled = false, tones = null),
+        WidgetFormats(context, ZoneId.systemDefault())
     )
-    private var formats = WidgetFormats(context, ZoneId.systemDefault())
 
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
-        palette = WidgetTheme.palette(context, entry.settings().current())
-        formats = WidgetFormats(context, ZoneId.systemDefault())
+        style = WidgetStyle(
+            context,
+            WidgetTheme.palette(context, entry.settings().current()),
+            WidgetFormats(context, ZoneId.systemDefault())
+        )
         items = when (val load = runBlocking { entry.loader().agenda() }) {
             is WidgetLoad.Loaded -> load.value.rows.map(ListItem::Agenda)
                 .ifEmpty { listOf(ListItem.Message(context.getString(R.string.widget_empty))) }
@@ -68,12 +70,12 @@ private class AgendaViewsFactory(private val context: Context) :
         when (val item = items.getOrNull(position)) {
             null -> null
 
-            is ListItem.Message -> AgendaWidgetViews.message(context, item.text, palette)
+            is ListItem.Message -> AgendaWidgetViews.message(context, item.text, style.palette)
 
             is ListItem.Agenda -> when (val row = item.row) {
-                is AgendaWidgetRow.Day -> AgendaWidgetViews.day(context, row, palette, formats)
+                is AgendaWidgetRow.Month -> AgendaWidgetViews.month(style, row)
 
-                is AgendaWidgetRow.Event -> AgendaWidgetViews.event(context, row, palette, formats)
+                is AgendaWidgetRow.Event -> AgendaWidgetViews.event(style, row)
 
                 is AgendaWidgetRow.More -> AgendaWidgetViews.message(
                     context,
@@ -82,14 +84,14 @@ private class AgendaViewsFactory(private val context: Context) :
                         row.count,
                         row.count
                     ),
-                    palette
+                    style.palette
                 )
             }
         }
 
     override fun getLoadingView(): RemoteViews? = null
 
-    // Day headers, events and messages.
+    // Months, events and messages.
     override fun getViewTypeCount(): Int = VIEW_TYPES
 
     override fun getItemId(position: Int): Long = position.toLong()

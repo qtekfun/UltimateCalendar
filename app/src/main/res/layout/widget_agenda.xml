@@ -3,6 +3,7 @@
   SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- The Agenda widget: today's date, the "+" and the scrollable list. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -19,38 +20,32 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingBottom="8dp">
+        android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
             android:gravity="center_vertical"
-            android:minHeight="48dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="4dp">
+            android:paddingStart="20dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/widget_date"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center_vertical"
+                android:minHeight="48dp"
                 android:singleLine="true"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textSize="20sp" />
 
-            <ImageButton
-                android:id="@+id/widget_add"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/shell_new_event"
-                android:scaleType="center"
-                android:src="@drawable/ic_widget_add" />
+            <include layout="@layout/widget_add_button" />
         </LinearLayout>
 
         <ListView
@@ -58,8 +53,10 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:clipToPadding="false"
             android:divider="@null"
             android:dividerHeight="0dp"
+            android:paddingBottom="12dp"
             android:scrollbars="none" />
     </LinearLayout>
 </FrameLayout>

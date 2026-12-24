@@ -7,7 +7,7 @@ import android.content.Context
 import android.text.format.DateUtils
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.agenda.AgendaSlot
-import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
+import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetDay
 import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgetCell
 import java.time.DayOfWeek
 import java.time.Instant
@@ -38,18 +38,23 @@ internal class WidgetFormats(private val context: Context, private val zone: Zon
         DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR
     )
 
-    /** "October 2026". */
-    fun month(month: YearMonth): String = DateUtils.formatDateTime(
-        context,
-        noon(month.atDay(1)),
-        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or DateUtils.FORMAT_SHOW_YEAR
-    )
+    /** "October 2026"; with other [flags] of DateUtils, "October" or "Oct 2026". */
+    fun month(month: YearMonth, flags: Int = DateUtils.FORMAT_SHOW_YEAR): String =
+        DateUtils.formatDateTime(
+            context,
+            noon(month.atDay(1)),
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or flags
+        )
 
     fun weekday(day: DayOfWeek): String = day.getDisplayName(TextStyle.NARROW, locale)
 
-    /** The header of a day of the list: "Today, Tue, Oct 6", "Tomorrow, Wed, Oct 7" or the date. */
-    fun dayLabel(day: AgendaWidgetRow.Day): String {
-        val date = shortDate(day.date)
+    /** "Tue", above the number of a day of the list. */
+    fun shortWeekday(date: LocalDate): String =
+        date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+
+    /** What a screen reader says of a day of the list: "Today, Tuesday, October 6, 2026". */
+    fun dayDescription(day: AgendaWidgetDay): String {
+        val date = longDate(day.date)
         return when {
             day.isToday -> context.getString(R.string.cal_day_today, date)
             day.isTomorrow -> context.getString(R.string.widget_tomorrow, date)

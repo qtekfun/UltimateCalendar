@@ -10,15 +10,23 @@ import com.qtekfun.ultimatecalendar.domain.detail.EventRef
 import com.qtekfun.ultimatecalendar.domain.navigation.DateRange
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
+
+/** The date drawn at the side of a day's first event. */
+data class AgendaWidgetDay(val date: LocalDate, val isToday: Boolean, val isTomorrow: Boolean) {
+    val tap: WidgetTap get() = WidgetTap.OpenDay(date)
+}
 
 /** A row of the Agenda widget's list, flat like the app's agenda. */
 sealed interface AgendaWidgetRow {
-    /** The header of a day with events. */
-    data class Day(val date: LocalDate, val isToday: Boolean, val isTomorrow: Boolean) :
-        AgendaWidgetRow
+    /** The name of the month, before its first event when it is not the current one. */
+    data class Month(val month: YearMonth) : AgendaWidgetRow
 
-    /** An event on the day above; tapping it opens its detail. */
-    data class Event(val entry: AgendaEntry) : AgendaWidgetRow {
+    /**
+     * An event; tapping it opens its detail. The first one of a day carries [day], the date
+     * drawn beside it, and the rest of that day's events have null.
+     */
+    data class Event(val entry: AgendaEntry, val day: AgendaWidgetDay? = null) : AgendaWidgetRow {
         val tap: WidgetTap get() = WidgetTap.OpenEvent(EventRef.of(entry.instance))
     }
 
@@ -61,11 +69,19 @@ object AgendaWidgetRows {
             .filter { it.entries.isNotEmpty() }
         val total = kept.sumOf { it.entries.size }
         var room = maxEvents
+        var month = YearMonth.from(today)
         val rows = ArrayList<AgendaWidgetRow>()
         for (day in kept) {
             if (room == 0) break
-            rows += AgendaWidgetRow.Day(day.date, day.date == today, day.date == today.plusDays(1))
-            day.entries.take(room).forEach { rows += AgendaWidgetRow.Event(it) }
+            if (YearMonth.from(day.date) != month) {
+                month = YearMonth.from(day.date)
+                rows += AgendaWidgetRow.Month(month)
+            }
+            val heading =
+                AgendaWidgetDay(day.date, day.date == today, day.date == today.plusDays(1))
+            day.entries.take(room).forEachIndexed { index, entry ->
+                rows += AgendaWidgetRow.Event(entry, heading.takeIf { index == 0 })
+            }
             room -= minOf(room, day.entries.size)
         }
         if (total > maxEvents) rows += AgendaWidgetRow.More(total - maxEvents)

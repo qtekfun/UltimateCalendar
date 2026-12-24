@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class WidgetPaletteTest {
-    private val tones = DynamicTones(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+    private val tones = DynamicTones(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
 
     @Test
     fun `without dynamic colors light and dark use their fixed palettes`() {
@@ -27,14 +27,14 @@ class WidgetPaletteTest {
     fun `dynamic light colors come from the system's light tones`() {
         val palette = WidgetPalette.of(dark = false, amoled = true, tones = tones)
 
-        assertEquals(WidgetPalette(1, 4, 6, 9, 7, dark = false), palette)
+        assertEquals(WidgetPalette(1, 4, 6, 10, 7, 8, 13, dark = false), palette)
     }
 
     @Test
     fun `dynamic dark colors come from the system's dark tones`() {
         val palette = WidgetPalette.of(dark = true, amoled = false, tones = tones)
 
-        assertEquals(WidgetPalette(3, 2, 5, 8, 10, dark = true), palette)
+        assertEquals(WidgetPalette(3, 2, 5, 9, 12, 11, 8, dark = true), palette)
     }
 
     @Test

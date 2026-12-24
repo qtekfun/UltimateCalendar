@@ -34,7 +34,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    /** A resized widget has room for more or fewer markers. */
+    /** A resized widget has room for more or fewer events. */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,

@@ -23,12 +23,15 @@ import com.qtekfun.ultimatecalendar.domain.model.CalendarId
 import com.qtekfun.ultimatecalendar.domain.model.EventId
 import com.qtekfun.ultimatecalendar.domain.model.EventInstance
 import com.qtekfun.ultimatecalendar.domain.model.EventTime
+import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetDay
 import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
+import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgetRoom
 import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgets
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetPalette
 import com.qtekfun.ultimatecalendar.widget.AgendaWidgetViews
 import com.qtekfun.ultimatecalendar.widget.MonthWidgetViews
 import com.qtekfun.ultimatecalendar.widget.WidgetFormats
+import com.qtekfun.ultimatecalendar.widget.WidgetStyle
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,23 +76,21 @@ class WidgetPictures(private val context: Context, private val zone: ZoneId) {
             DayOfWeek.MONDAY,
             zone,
             events,
-            emptyMap(),
-            maxMarkers = 3
+            emptyMap()
         )
-        val palette = WidgetPalette.of(dark, amoled = false, tones = null)
-        return draw { inflate(MonthWidgetViews.grid(context, 1, model, palette, formats)) }
+        val room = MonthWidgetRoom(SIDE_DP, SIDE_DP)
+        return draw { inflate(MonthWidgetViews.grid(style(dark), 1, model, room)) }
     }
 
     fun agenda(today: LocalDate, dark: Boolean): Bitmap {
-        val palette = WidgetPalette.of(dark, amoled = false, tones = null)
-        val day = AgendaWidgetRow.Day(today, isToday = true, isTomorrow = false)
-        val rows = listOf(AgendaWidgetViews.day(context, day, palette, formats)) +
-            statuses.indices.map {
-                val row = AgendaWidgetRow.Event(entry(today, it))
-                AgendaWidgetViews.event(context, row, palette, formats)
-            }
+        val style = style(dark)
+        val day = AgendaWidgetDay(today, isToday = true, isTomorrow = false)
+        val rows = statuses.indices.map {
+            val row = AgendaWidgetRow.Event(entry(today, it), day.takeIf { _ -> it == 0 })
+            AgendaWidgetViews.event(style, row)
+        }
         return draw {
-            val frame = inflate(AgendaWidgetViews.frame(context, 1, today, palette, formats))
+            val frame = inflate(AgendaWidgetViews.frame(style, 1, today))
             val list = frame.findViewById<View>(R.id.widget_list)
             val column = list.parent as LinearLayout
             column.removeView(list)
@@ -97,6 +98,9 @@ class WidgetPictures(private val context: Context, private val zone: ZoneId) {
             frame
         }
     }
+
+    private fun style(dark: Boolean) =
+        WidgetStyle(context, WidgetPalette.of(dark, amoled = false, tones = null), formats)
 
     private fun inflate(views: RemoteViews) = views.apply(context, FrameLayout(context))
 
@@ -122,7 +126,7 @@ class WidgetPictures(private val context: Context, private val zone: ZoneId) {
     }
 
     private companion object {
-        const val SIDE_DP = 340
+        const val SIDE_DP = 380
         const val FIRST_HOUR = 10
         const val HOUR_SECONDS = 3600L
         val COLORS = listOf(0xFF1A73E8, 0xFFF4511E, 0xFF188038, 0xFF8E24AA).map { it.toInt() }

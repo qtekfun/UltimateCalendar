@@ -3,15 +3,15 @@
   SPDX-FileCopyrightText: 2026 UltimateCalendar contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- The name of a month in the Agenda widget's list, in line with the events' cards. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/day_root"
+    android:id="@+id/month_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:fontFamily="sans-serif-medium"
     android:gravity="center_vertical"
     android:minHeight="40dp"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
+    android:paddingStart="64dp"
     android:paddingEnd="16dp"
     android:singleLine="true"
-    android:textSize="13sp"
-    android:textStyle="bold" />
+    android:textSize="14sp" />

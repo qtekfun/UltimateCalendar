@@ -11,10 +11,12 @@ import android.widget.FrameLayout
 import com.qtekfun.ultimatecalendar.data.widget.WidgetDataLoader
 import com.qtekfun.ultimatecalendar.data.widget.WidgetLoad
 import com.qtekfun.ultimatecalendar.domain.widget.AgendaWidgetRow
+import com.qtekfun.ultimatecalendar.domain.widget.MonthWidgetRoom
 import com.qtekfun.ultimatecalendar.domain.widget.WidgetPalette
 import com.qtekfun.ultimatecalendar.widget.AgendaWidgetViews
 import com.qtekfun.ultimatecalendar.widget.MonthWidgetViews
 import com.qtekfun.ultimatecalendar.widget.WidgetFormats
+import com.qtekfun.ultimatecalendar.widget.WidgetStyle
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.LocalDate
 import javax.inject.Inject
@@ -104,25 +106,28 @@ class ComponentsChainTest : ChainTest() {
         val start = inMinutes(MINUTES_AHEAD)
         calendars.seed(calendars.timed(title, calendars.work, start))
         val today = LocalDate.now(calendars.zone)
-        val palette = WidgetPalette.of(dark = false, amoled = false, tones = null)
-        val formats = WidgetFormats(context, calendars.zone)
+        val style = WidgetStyle(
+            context,
+            WidgetPalette.of(dark = false, amoled = false, tones = null),
+            WidgetFormats(context, calendars.zone)
+        )
 
         val agenda = (runBlocking { loader.agenda() } as WidgetLoad.Loaded).value
         val titles = agenda.rows.filterIsInstance<AgendaWidgetRow.Event>()
             .map { it.entry.instance.title }
         assertTrue("agenda rows: $titles", title in titles)
-        AgendaWidgetViews.frame(context, 1, today, palette, formats)
+        AgendaWidgetViews.frame(style, 1, today)
             .apply(context, FrameLayout(context))
 
-        val month = (runBlocking { loader.month(0, MARKERS) } as WidgetLoad.Loaded).value
+        val month = (runBlocking { loader.month(0) } as WidgetLoad.Loaded).value
         val events = month.weeks.flatten().sumOf { it.eventCount }
         assertTrue("events in the month widget: $events", events >= 1)
-        MonthWidgetViews.grid(context, 1, month, palette, formats)
+        MonthWidgetViews.grid(style, 1, month, MonthWidgetRoom(SIDE_DP, SIDE_DP))
             .apply(context, FrameLayout(context))
     }
 
     private companion object {
         const val MINUTES_AHEAD = 30L
-        const val MARKERS = 3
+        const val SIDE_DP = 380
     }
 }

@@ -15,4 +15,6 @@
     <color name="widget_preview_on_green">#FF0A3A1F</color>
     <color name="widget_preview_pink">#FFEDCCD8</color>
     <color name="widget_preview_on_pink">#FF5E0A2A</color>
+    <color name="widget_preview_container">#FF9EF2DF</color>
+    <color name="widget_preview_on_container">#FF00201B</color>
 </resources>

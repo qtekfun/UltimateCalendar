@@ -58,14 +58,14 @@ class WidgetDataLoader @Inject constructor(
         }
     }
 
-    /** The month [offset] months from the current one, with [markers] dots a day at most. */
-    suspend fun month(offset: Int, markers: Int): WidgetLoad<MonthWidgetModel> {
+    /** The month [offset] months from the current one. */
+    suspend fun month(offset: Int): WidgetLoad<MonthWidgetModel> {
         val zoneNow = zone.current()
         val today = ViewPeriods.today(clock, zoneNow)
         val month = MonthWidgets.shown(today, offset)
         val first = firstDay.current()
         return read(MonthWidgets.range(month, first), zoneNow) { instances, colors ->
-            MonthWidgets.build(month, today, first, zoneNow, instances, colors, markers)
+            MonthWidgets.build(month, today, first, zoneNow, instances, colors)
         }
     }
 
