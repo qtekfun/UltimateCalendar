@@ -1,0 +1,5 @@
+New look for the home screen widgets.
+
+- Agenda: the date sits beside each day's events, so more of them fit.
+- Month: bars with the title of each event, and "+N" for the ones that do not fit. Small widgets keep the dots.
+- A clear button for a new event in both, and colors from your wallpaper.
