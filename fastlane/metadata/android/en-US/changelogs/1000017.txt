@@ -1,0 +1,1 @@
+Robust mode: the icon option no longer disappears once the notification is hidden or off. It now says so and takes you to the system settings.

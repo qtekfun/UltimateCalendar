@@ -17,6 +17,7 @@ import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.data.settings.AppSettings
 import com.qtekfun.ultimatecalendar.domain.firstrun.PhoneMaker
 import com.qtekfun.ultimatecalendar.notify.KeepAliveIcon
+import com.qtekfun.ultimatecalendar.notify.KeepAliveIcon.State
 
 /**
  * Alarm mode and robust mode (RF-08), for the settings and the wizard. Robust mode is recommended
@@ -47,17 +48,25 @@ internal fun KeepRunningRows(
     RobustIconSetting(settings.robustMode)
 }
 
-/** Offered while the phone still shows the icon of the fixed notification. */
+/**
+ * The icon of the fixed notification: how to hide it, or that it is hidden. Never gone while the
+ * mode is on.
+ */
 @Composable
 private fun RobustIconSetting(on: Boolean) {
     val context = LocalContext.current
     // It changes in the system settings: read it again when coming back.
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
-    val hidden = remember(on, refresh) { KeepAliveIcon.isHidden(context) }
-    if (!on || hidden) return
+    val state = remember(on, refresh) { KeepAliveIcon.row(context, on) } ?: return
+    val (title, hint) = when (state) {
+        State.SHOWN -> R.string.robust_icon to R.string.robust_icon_hint
+        State.MINIMIZED -> R.string.robust_icon_minimized to R.string.robust_icon_minimized_hint
+        State.CHANNEL_OFF -> R.string.robust_icon_off to R.string.robust_icon_off_hint
+        State.APP_OFF -> R.string.robust_icon_app_off to R.string.robust_icon_app_off_hint
+    }
     RowGap()
-    ActionRow(stringResource(R.string.robust_icon), stringResource(R.string.robust_icon_hint)) {
+    ActionRow(stringResource(title), stringResource(hint)) {
         KeepAliveIcon.openSettings(context)
     }
 }

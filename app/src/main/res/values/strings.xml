@@ -90,6 +90,12 @@
     <string name="settings_robust_mode_recommended">Recommended on your phone.</string>
     <string name="robust_icon">Hide its icon</string>
     <string name="robust_icon_hint">Android always shows the icon of this notification unless you choose otherwise: on the next screen, tap Minimize or switch the notification off. Reminders keep working.</string>
+    <string name="robust_icon_minimized">Icon hidden</string>
+    <string name="robust_icon_minimized_hint">Its notification is minimized, so it needs no icon in the status bar. If you still see the icon, switch the notification off in the system settings.</string>
+    <string name="robust_icon_off">Notification off</string>
+    <string name="robust_icon_off_hint">Its notification is switched off, so it has no icon. Reminders keep working.</string>
+    <string name="robust_icon_app_off">All notifications are off</string>
+    <string name="robust_icon_app_off_hint">There is no icon, but reminders will not show either. Turn notifications on in the system settings.</string>
     <string name="settings_missed_window">Missed reminders</string>
     <string name="settings_missed_window_hint">How far back reminders the system did not show are brought back.</string>
     <string name="settings_missed_window_off">Never</string>
