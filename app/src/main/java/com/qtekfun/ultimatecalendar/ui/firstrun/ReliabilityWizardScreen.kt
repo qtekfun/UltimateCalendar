@@ -135,6 +135,8 @@ private fun StepCard(
 
         SetupStep.AUTOSTART -> MakerCard(status.maker)
 
+        SetupStep.KEEP_RUNNING -> KeepRunningCard(viewModel)
+
         SetupStep.OTHER_CALENDAR_APPS -> OtherAppsCard(status.otherCalendarApps, viewModel)
 
         SetupStep.TEST_REMINDER -> TestReminderCard(viewModel)

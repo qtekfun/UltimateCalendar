@@ -209,17 +209,7 @@ private fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel
             hint = stringResource(R.string.settings_missed_window_hint)
         ) { picked -> viewModel.update { it.copy(missedWindowHours = picked) } }
         RowGap()
-        SwitchRow(
-            stringResource(R.string.settings_alarm_mode),
-            stringResource(R.string.settings_alarm_mode_hint),
-            settings.alarmClock
-        ) { on -> viewModel.update { it.copy(alarmClock = on) } }
-        RowGap()
-        SwitchRow(
-            stringResource(R.string.settings_robust_mode),
-            stringResource(R.string.settings_robust_mode_hint),
-            settings.robustMode
-        ) { on -> viewModel.update { it.copy(robustMode = on) } }
+        KeepRunningRows(settings, viewModel::update)
     }
 }
 

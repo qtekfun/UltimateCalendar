@@ -17,6 +17,7 @@ object SetupPlan {
         add(SetupItem(SetupStep.EXACT_ALARMS, checked(status.exactAlarms)))
         add(SetupItem(SetupStep.BATTERY, checked(status.batteryExempt)))
         add(SetupItem(SetupStep.AUTOSTART, State.ADVICE))
+        add(SetupItem(SetupStep.KEEP_RUNNING, State.ADVICE))
         if (status.otherCalendarApps.isNotEmpty()) {
             add(SetupItem(SetupStep.OTHER_CALENDAR_APPS, State.ADVICE))
         }
