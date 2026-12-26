@@ -120,7 +120,7 @@ class InvitationNotificationBuilders @Inject constructor(
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
 
     private fun base(channel: String) = NotificationCompat.Builder(context, channel)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(R.drawable.ic_launcher_monochrome)
         .setAutoCancel(true)
 
     private fun button(key: InvitationKey, answer: InvitationAnswer): NotificationCompat.Action {
