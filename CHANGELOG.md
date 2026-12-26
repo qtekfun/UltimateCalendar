@@ -11,6 +11,11 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.16] - 2026-12-26
+
+### Changed
+- The name under the icon follows the phone's language: Calendario in Spanish.
+
 ## [1.0.0-rc.15] - 2026-12-26
 
 ### Changed
