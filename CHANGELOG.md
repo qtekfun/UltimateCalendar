@@ -11,6 +11,12 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.14] - 2026-12-26
+
+### Changed
+- New app icon, in the style of the other apps of the suite.
+- The setup guide now offers alarm mode and robust mode, and says when robust mode is recommended on your phone, so reminders arrive even if the phone closes apps.
+
 ## [1.0.0-rc.13] - 2026-12-26
 
 ### Changed
