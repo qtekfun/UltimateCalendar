@@ -111,7 +111,7 @@ class KeepAliveService : Service() {
         )
         val text = getString(R.string.keep_alive_text)
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(getString(R.string.keep_alive_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
