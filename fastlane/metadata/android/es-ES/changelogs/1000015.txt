@@ -1,0 +1,1 @@
+La notificación fija del modo robusto ya no sale en la pantalla de bloqueo. Un botón nuevo junto al modo robusto abre el ajuste de Android que oculta su icono.

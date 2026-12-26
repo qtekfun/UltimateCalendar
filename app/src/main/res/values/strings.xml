@@ -88,6 +88,8 @@
     <string name="settings_robust_mode">Robust mode</string>
     <string name="settings_robust_mode_hint">Keeps the app running with a fixed notification, for phones that stop apps in the background.</string>
     <string name="settings_robust_mode_recommended">Recommended on your phone.</string>
+    <string name="robust_icon">Hide its icon</string>
+    <string name="robust_icon_hint">Android always shows the icon of this notification unless you choose otherwise: on the next screen, tap Minimize or switch the notification off. Reminders keep working.</string>
     <string name="settings_missed_window">Missed reminders</string>
     <string name="settings_missed_window_hint">How far back reminders the system did not show are brought back.</string>
     <string name="settings_missed_window_off">Never</string>
