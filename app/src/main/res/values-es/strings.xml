@@ -196,4 +196,5 @@
     <string name="local_network_allow">Permitir</string>
     <string name="local_network_open_settings">Abrir Ajustes</string>
     <string name="local_network_not_now">Ahora no</string>
+    <string name="launcher_name">Calendario</string>
 </resources>
