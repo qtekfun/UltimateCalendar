@@ -84,6 +84,7 @@
     <string name="settings_alarm_mode_hint">Programa los avisos como una alarma de reloj, que el ahorro de batería no retrasa.</string>
     <string name="settings_robust_mode">Modo robusto</string>
     <string name="settings_robust_mode_hint">Mantiene la app en marcha con una notificación fija, para móviles que detienen las apps en segundo plano.</string>
+    <string name="settings_robust_mode_recommended">Recomendado en tu móvil.</string>
     <string name="settings_missed_window">Avisos perdidos</string>
     <string name="settings_missed_window_hint">Cuánto tiempo atrás se recuperan los avisos que el sistema no mostró.</string>
     <string name="settings_missed_window_off">Nunca</string>

@@ -87,6 +87,7 @@
     <string name="settings_alarm_mode_hint">Sets reminders like an alarm clock, which battery savers do not delay.</string>
     <string name="settings_robust_mode">Robust mode</string>
     <string name="settings_robust_mode_hint">Keeps the app running with a fixed notification, for phones that stop apps in the background.</string>
+    <string name="settings_robust_mode_recommended">Recommended on your phone.</string>
     <string name="settings_missed_window">Missed reminders</string>
     <string name="settings_missed_window_hint">How far back reminders the system did not show are brought back.</string>
     <string name="settings_missed_window_off">Never</string>

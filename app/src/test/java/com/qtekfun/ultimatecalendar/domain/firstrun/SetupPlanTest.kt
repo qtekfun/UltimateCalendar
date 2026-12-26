@@ -34,6 +34,7 @@ class SetupPlanTest {
                 SetupItem(SetupStep.EXACT_ALARMS, State.TODO),
                 SetupItem(SetupStep.BATTERY, State.TODO),
                 SetupItem(SetupStep.AUTOSTART, State.ADVICE),
+                SetupItem(SetupStep.KEEP_RUNNING, State.ADVICE),
                 SetupItem(SetupStep.TEST_REMINDER, State.ADVICE)
             ),
             SetupPlan.of(nothingAllowed)
@@ -113,6 +114,7 @@ class SetupPlanTest {
             val steps = SetupPlan.of(allAllowed.copy(maker = maker)).map { it.step }
             assertEquals(SetupStep.TEST_REMINDER, steps.last(), "$maker")
             assertEquals(true, SetupStep.AUTOSTART in steps, "$maker")
+            assertEquals(true, SetupStep.KEEP_RUNNING in steps, "$maker")
         }
     }
 }

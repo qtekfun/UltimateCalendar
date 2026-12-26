@@ -18,6 +18,9 @@ enum class SetupStep {
     /** The maker's own auto-start switches; no app can read or change them. */
     AUTOSTART,
 
+    /** The app's own alarm mode and robust mode, for phones that stop it all the same. */
+    KEEP_RUNNING,
+
     /** Other calendar apps that raise their own reminders: how to turn those off. */
     OTHER_CALENDAR_APPS,
 

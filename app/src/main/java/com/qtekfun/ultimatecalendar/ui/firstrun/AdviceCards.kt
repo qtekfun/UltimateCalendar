@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatecalendar.R
 import com.qtekfun.ultimatecalendar.domain.firstrun.PhoneMaker
 import com.qtekfun.ultimatecalendar.domain.firstrun.TestDelivery
+import com.qtekfun.ultimatecalendar.ui.settings.KeepRunningRows
+import com.qtekfun.ultimatecalendar.ui.settings.SettingsCard
 import com.qtekfun.ultimatecalendar.ui.theme.CalendarShapes
 import com.qtekfun.ultimatecalendar.ui.theme.groupColors
 import java.time.Instant
@@ -104,6 +106,13 @@ private fun makerAdvice(maker: PhoneMaker): Int = when (maker) {
     PhoneMaker.SAMSUNG -> R.string.wizard_maker_samsung
     PhoneMaker.VIVO -> R.string.wizard_maker_vivo
     PhoneMaker.OTHER -> R.string.wizard_maker_other
+}
+
+/** Alarm mode and robust mode, the same switches as in the settings. */
+@Composable
+internal fun KeepRunningCard(viewModel: FirstRunViewModel) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    SettingsCard { KeepRunningRows(settings, viewModel::updateSettings) }
 }
 
 /** Other calendar apps that also remind of events, each with a button to its notifications. */
