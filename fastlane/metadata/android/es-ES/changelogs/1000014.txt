@@ -1,0 +1,2 @@
+Nuevo icono de la app, en el estilo de las demás apps de la suite.
+El asistente inicial ofrece ahora el modo alarma y el modo robusto, e indica si el modo robusto es recomendable en tu móvil, para que los avisos lleguen aunque el móvil cierre las apps.

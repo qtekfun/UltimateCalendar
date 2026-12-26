@@ -1,0 +1,2 @@
+New app icon, in the style of the other apps of the suite.
+The setup guide now offers alarm mode and robust mode, and says when robust mode is recommended on your phone, so reminders arrive even if the phone closes apps.
