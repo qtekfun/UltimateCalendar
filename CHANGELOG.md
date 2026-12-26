@@ -11,6 +11,11 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.13] - 2026-12-26
+
+### Changed
+- The icon on the home screen now says Calendar. The app keeps its full name, UltimateCalendar, in the system settings and inside the app.
+
 ## [1.0.0-rc.12] - 2026-12-24
 
 The home screen widgets, redesigned.
