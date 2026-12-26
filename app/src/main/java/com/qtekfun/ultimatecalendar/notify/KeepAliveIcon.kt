@@ -18,20 +18,46 @@ object KeepAliveIcon {
     /** The channel of the fixed notification of [KeepAliveService]. */
     const val CHANNEL = "keep_alive"
 
-    fun isHidden(context: Context): Boolean {
-        val channel = context.getSystemService(NotificationManager::class.java)
-            .getNotificationChannel(CHANNEL)
-        return channel != null && channel.importance <= NotificationManager.IMPORTANCE_MIN
+    /** What the phone does with the fixed notification. */
+    enum class State { SHOWN, MINIMIZED, CHANNEL_OFF, APP_OFF }
+
+    /**
+     * The row under the robust mode switch. It is there whenever the mode is on, hidden icon or
+     * not: the system screen it opens is the only place to change that choice. [importance] is
+     * the channel's, or null while the channel does not exist yet.
+     */
+    fun rowFor(on: Boolean, appNotifications: Boolean, importance: Int?): State? = when {
+        !on -> null
+        !appNotifications -> State.APP_OFF
+        importance == null -> State.SHOWN
+        importance == NotificationManager.IMPORTANCE_NONE -> State.CHANNEL_OFF
+        importance <= NotificationManager.IMPORTANCE_MIN -> State.MINIMIZED
+        else -> State.SHOWN
     }
 
-    /** The channel's own screen, or the app's notification settings when the phone has none. */
+    fun row(context: Context, on: Boolean): State? {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return rowFor(
+            on,
+            manager.areNotificationsEnabled(),
+            manager.getNotificationChannel(CHANNEL)?.importance
+        )
+    }
+
+    /**
+     * The channel's own screen, or the app's notification settings when all of them are off, the
+     * channel does not exist yet or the phone has no screen for it.
+     */
     fun openSettings(context: Context) {
         val channel = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
         val app = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        if (!tryOpen(context, channel)) tryOpen(context, app)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val hasChannel = manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(CHANNEL) != null
+        if (!hasChannel || !tryOpen(context, channel)) tryOpen(context, app)
     }
 
     private fun tryOpen(context: Context, intent: Intent): Boolean = try {

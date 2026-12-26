@@ -87,6 +87,12 @@
     <string name="settings_robust_mode_recommended">Recomendado en tu móvil.</string>
     <string name="robust_icon">Ocultar su icono</string>
     <string name="robust_icon_hint">Android siempre muestra el icono de esta notificación si no eliges otra cosa: en la pantalla siguiente, pulsa Minimizar o desactiva la notificación. Los avisos siguen funcionando.</string>
+    <string name="robust_icon_minimized">Icono oculto</string>
+    <string name="robust_icon_minimized_hint">Su notificación está minimizada, así que no necesita icono en la barra de estado. Si aún ves el icono, desactiva la notificación en los ajustes del sistema.</string>
+    <string name="robust_icon_off">Notificación desactivada</string>
+    <string name="robust_icon_off_hint">Su notificación está desactivada, así que no tiene icono. Los avisos siguen funcionando.</string>
+    <string name="robust_icon_app_off">Todas las notificaciones están desactivadas</string>
+    <string name="robust_icon_app_off_hint">No hay icono, pero tampoco verás los avisos. Actívalas en los ajustes del sistema.</string>
     <string name="settings_missed_window">Avisos perdidos</string>
     <string name="settings_missed_window_hint">Cuánto tiempo atrás se recuperan los avisos que el sistema no mostró.</string>
     <string name="settings_missed_window_off">Nunca</string>

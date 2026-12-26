@@ -1,0 +1,1 @@
+Modo robusto: la opción del icono ya no desaparece cuando la notificación está oculta o desactivada. Ahora lo dice y te lleva a los ajustes del sistema.
