@@ -89,7 +89,7 @@ class KeepAliveService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannel(
-            CHANNEL,
+            KeepAliveIcon.CHANNEL,
             getString(R.string.keep_alive_channel),
             NotificationManager.IMPORTANCE_MIN
         ).apply { setShowBadge(false) }
@@ -110,7 +110,7 @@ class KeepAliveService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val text = getString(R.string.keep_alive_text)
-        return NotificationCompat.Builder(this, CHANNEL)
+        return NotificationCompat.Builder(this, KeepAliveIcon.CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(getString(R.string.keep_alive_title))
             .setContentText(text)
@@ -118,6 +118,8 @@ class KeepAliveService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setOngoing(true)
+            // Nothing to read there: never on the lock screen.
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setShowWhen(false)
             .setContentIntent(open)
             .addAction(0, getString(R.string.keep_alive_turn_off), turnOff)
@@ -125,7 +127,6 @@ class KeepAliveService : Service() {
     }
 
     companion object {
-        private const val CHANNEL = "keep_alive"
         private const val NOTIFICATION_ID = 0x5EED
         private const val ACTION_TURN_OFF = "com.qtekfun.ultimatecalendar.KEEP_ALIVE_OFF"
         private val BEAT = 30.minutes

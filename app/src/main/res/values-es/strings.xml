@@ -85,6 +85,8 @@
     <string name="settings_robust_mode">Modo robusto</string>
     <string name="settings_robust_mode_hint">Mantiene la app en marcha con una notificación fija, para móviles que detienen las apps en segundo plano.</string>
     <string name="settings_robust_mode_recommended">Recomendado en tu móvil.</string>
+    <string name="robust_icon">Ocultar su icono</string>
+    <string name="robust_icon_hint">Android siempre muestra el icono de esta notificación si no eliges otra cosa: en la pantalla siguiente, pulsa Minimizar o desactiva la notificación. Los avisos siguen funcionando.</string>
     <string name="settings_missed_window">Avisos perdidos</string>
     <string name="settings_missed_window_hint">Cuánto tiempo atrás se recuperan los avisos que el sistema no mostró.</string>
     <string name="settings_missed_window_off">Nunca</string>

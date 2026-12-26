@@ -1,0 +1,1 @@
+The fixed notification of robust mode no longer shows on the lock screen. A new button next to robust mode opens the Android setting that hides its icon.
