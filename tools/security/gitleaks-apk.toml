@@ -1,0 +1,14 @@
+#
+# gitleaks inside the built APK (tools/security/scan-apk.sh): only credentials of a known format. The
+# generic rule guesses from names and entropy, which compiled code is full of.
+title = "Built APK"
+
+[extend]
+useDefault = true
+disabledRules = ["generic-api-key"]
+
+[[allowlists]]
+description = "Only the marker lines of key files, one after the other with no key between them: code that reads such files"
+targetRules = ["private-key"]
+regexTarget = "match"
+regexes = ['''^(?:\W{0,3}-----(?:BEGIN|END) (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----\s*)+$''', '''^(?:\W{0,3}-----(?:BEGIN|END) (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----\s*)+\W{0,3}-----(?:BEGIN|END)[A-Z0-9 -]*$''']
