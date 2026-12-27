@@ -18,7 +18,7 @@ object IcsParser {
             val property = parseLine(line.unfolded, line.raw)
             val current = stack.last()
             when {
-                property.name.equals("BEGIN", ignoreCase = true) -> {
+                property.name.equals("BEGIN", ignoreCase = true) && stack.size <= MAX_DEPTH -> {
                     stack.addLast(Builder(property.value, beginRaw = line.raw))
                 }
 
@@ -69,18 +69,31 @@ object IcsParser {
             it.value
         }
         val lines = mutableListOf<LogicalLine>()
+        // Builders, not strings: a calendar with one line folded a million times must not take minutes.
+        val unfolded = StringBuilder()
+        val raw = StringBuilder()
+        fun finishLine() {
+            if (raw.isNotEmpty()) lines.add(LogicalLine(unfolded.toString(), raw.toString()))
+            unfolded.setLength(0)
+            raw.setLength(0)
+        }
         for (part in physical) {
             val content = part.trimEnd('\r', '\n')
             val folded = content.isNotEmpty() && (content[0] == ' ' || content[0] == '\t')
-            if (folded && lines.isNotEmpty()) {
-                val last = lines.removeAt(lines.lastIndex)
-                lines.add(LogicalLine(last.unfolded + content.substring(1), last.raw + part))
-            } else if (content.isNotEmpty() || part.isNotEmpty()) {
-                lines.add(LogicalLine(content, part))
+            if (folded && raw.isNotEmpty()) {
+                unfolded.append(content, 1, content.length)
+            } else {
+                finishLine()
+                unfolded.append(content)
             }
+            raw.append(part)
         }
+        finishLine()
         return lines
     }
+
+    /** Real calendars nest three levels; more is kept as plain lines, so a hostile one cannot exhaust the stack. */
+    private const val MAX_DEPTH = 16
 
     private data class LogicalLine(val unfolded: String, val raw: String)
 

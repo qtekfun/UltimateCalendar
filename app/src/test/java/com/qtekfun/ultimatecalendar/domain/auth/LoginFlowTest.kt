@@ -160,4 +160,18 @@ class LoginFlowTest {
         )
         assertEquals("not a url", LoginFlow.securePollEndpoint("not a url", server))
     }
+
+    @Test
+    fun `only a secure web page is opened in the browser`() {
+        val server =
+            (ServerUrl.parse("https://cloud.example.com/nextcloud") as ServerUrl.ParseResult.Valid)
+                .url
+        val page = "https://cloud.example.com/nextcloud/login/v2/flow/abc"
+
+        assertEquals(page, LoginFlow.browserPage(page, server))
+        assertEquals(page, LoginFlow.browserPage(page.replace("https:", "http:"), server))
+        listOf("http://elsewhere.example/login", "tel:112", "intent://x#Intent;end", "").forEach {
+            assertNull(LoginFlow.browserPage(it, server), it)
+        }
+    }
 }

@@ -1,0 +1,2 @@
+- Al iniciar sesión en Nextcloud, la app solo abre una página web segura, pida lo que pida el servidor.
+- Un calendario suscrito preparado para ser lento ya no bloquea la app.

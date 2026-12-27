@@ -11,6 +11,12 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.18] - 2026-12-27
+
+### Security
+- The app only opens a secure web page when you sign in to Nextcloud, whatever the server asks for.
+- A subscribed calendar made to be slow no longer blocks the app.
+
 ## [1.0.0-rc.17] - 2026-12-26
 
 ### Fixed

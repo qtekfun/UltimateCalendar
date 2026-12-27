@@ -1,0 +1,2 @@
+- The app only opens a secure web page when you sign in to Nextcloud, whatever the server asks for.
+- A subscribed calendar made to be slow no longer blocks the app.
