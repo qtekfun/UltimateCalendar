@@ -3,9 +3,12 @@
 
 package com.qtekfun.ultimatecalendar.data.ical
 
+import java.time.Duration
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.function.ThrowingSupplier
 
 class IcsParserTest {
     @Test
@@ -57,6 +60,25 @@ class IcsParserTest {
             "BEGIN:VEVENT\r\nSUMMARY:Hel\r\n lo\r\n\tworld\r\nEND:VEVENT\r\n"
         ).single()
         assertEquals("Helloworld", calendar.property("SUMMARY")?.value)
+    }
+
+    @Test
+    fun `a line folded very many times is read quickly`() {
+        val text =
+            "BEGIN:VCALENDAR\r\nSUMMARY:a\r\n" + " b\r\n".repeat(500_000) + "END:VCALENDAR\r\n"
+        val calendar = assertTimeoutPreemptively(
+            Duration.ofSeconds(20),
+            ThrowingSupplier { IcsParser.parse(text) }
+        )
+        assertEquals(
+            500_001,
+            calendar.single().children.filterIsInstance<IcsProperty>().single().value.length
+        )
+    }
+
+    @Test
+    fun `components nested without end do not exhaust the stack`() {
+        assertEquals(1, IcsParser.parse("BEGIN:A\r\n".repeat(100_000)).size)
     }
 
     @Test
