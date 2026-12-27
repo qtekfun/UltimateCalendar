@@ -5,6 +5,9 @@
 # always fail dependency verification. This workflow refreshes the checksums on
 # the PR branch and then runs the same checks as ci.yml in strict mode.
 #
+# The new versions run (Gradle plugins, libraries, tests) in a job that can only read. Another job, which
+# runs nothing of the project, commits the checksum file and nothing else.
+#
 # Limitation: a push made with GITHUB_TOKEN does not trigger new workflow runs,
 # so the result of this run is the check to look at before merging.
 
@@ -25,12 +28,13 @@ jobs:
     if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: write
+    outputs:
+      changed: ${{ steps.checksums.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
@@ -49,17 +53,56 @@ jobs:
           --no-build-cache --rerun-tasks --no-configuration-cache
           clean check assembleDebug assembleRelease
 
-      - name: Commit refreshed checksums
+      - name: Were the checksums out of date?
+        id: checksums
         run: |
           if git diff --quiet -- gradle/verification-metadata.xml; then
             echo "Checksums already up to date."
-            exit 0
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gradle/verification-metadata.xml
-          git commit -m "build: refresh dependency verification metadata"
-          git push
+
+      - if: steps.checksums.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-metadata
+          path: gradle/verification-metadata.xml
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Check and build with strict verification
         run: ./gradlew check assembleDebug
+
+  # Also when the checks above fail: the PR then needs a fix, and the checksums are still right.
+  commit-checksums:
+    needs: refresh-and-check
+    if: ${{ !cancelled() && needs.refresh-and-check.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verification-metadata
+          path: ${{ runner.temp }}/metadata
+
+      - name: Commit refreshed checksums
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FILE: gradle/verification-metadata.xml
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "::notice::The branch has moved on; its own run will refresh the checksums."
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/metadata/verification-metadata.xml" "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$FILE"
+          git commit -m "build: refresh dependency verification metadata"
+          git push
