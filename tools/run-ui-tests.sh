@@ -25,8 +25,8 @@ if [ "$repeat" -gt 0 ]; then
   failed=0
   for i in $(seq 1 "$repeat"); do
     if adb shell am instrument -w -e class \
-      com.qtekfun.ultimatecalendar.chains.InvitationChainTest \
-      com.qtekfun.ultimatecalendar.test/com.qtekfun.ultimatecalendar.HiltTestRunner \
+      com.alforjadigital.ultimatecalendar.chains.InvitationChainTest \
+      com.alforjadigital.ultimatecalendar.test/com.alforjadigital.ultimatecalendar.HiltTestRunner \
       | tee "$out/run-$i.txt" | grep -q '^OK ('; then
       passed=$((passed + 1))
       echo "CHAIN-RUN $i: pass"

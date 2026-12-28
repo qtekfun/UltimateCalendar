@@ -44,7 +44,7 @@ fun versionCodeOf(version: String): Int {
 val releaseKeystore: String? = System.getenv("UC_KEYSTORE_FILE")
 
 android {
-    namespace = "com.qtekfun.ultimatecalendar"
+    namespace = "com.alforjadigital.ultimatecalendar"
     // Compose 1.13 needs the 37.1 minor API level to compile against.
     compileSdk {
         version = release(37) {
@@ -53,12 +53,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatecalendar"
+        applicationId = "com.alforjadigital.ultimatecalendar"
         minSdk = 26
         targetSdk = 37
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
-        testInstrumentationRunner = "com.qtekfun.ultimatecalendar.HiltTestRunner"
+        testInstrumentationRunner = "com.alforjadigital.ultimatecalendar.HiltTestRunner"
     }
 
     signingConfigs {
@@ -183,16 +183,16 @@ ktlint {
 // the reminder planner, lost-reminder recovery and recurrence splitting. Generated code and pure
 // Compose UI are excluded. Phase 6 adds the CalDAV queue, resolver and recurrence expansion.
 val coveredPackages = listOf(
-    "com.qtekfun.ultimatecalendar.domain",
-    "com.qtekfun.ultimatecalendar.data",
-    "com.qtekfun.ultimatecalendar.sync"
+    "com.alforjadigital.ultimatecalendar.domain",
+    "com.alforjadigital.ultimatecalendar.data",
+    "com.alforjadigital.ultimatecalendar.sync"
 )
 val criticalPackages = listOf(
-    "com.qtekfun.ultimatecalendar.domain.invitations",
-    "com.qtekfun.ultimatecalendar.domain.reminders",
-    "com.qtekfun.ultimatecalendar.domain.recurrence",
-    "com.qtekfun.ultimatecalendar.sync.queue",
-    "com.qtekfun.ultimatecalendar.sync.conflict"
+    "com.alforjadigital.ultimatecalendar.domain.invitations",
+    "com.alforjadigital.ultimatecalendar.domain.reminders",
+    "com.alforjadigital.ultimatecalendar.domain.recurrence",
+    "com.alforjadigital.ultimatecalendar.sync.queue",
+    "com.alforjadigital.ultimatecalendar.sync.conflict"
 )
 
 /**
@@ -200,7 +200,7 @@ val criticalPackages = listOf(
  * variant: variant filters replace the global ones instead of adding to them.
  */
 fun KoverReportFilter.generatedAndUiCode() {
-    packages("com.qtekfun.ultimatecalendar.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
+    packages("com.alforjadigital.ultimatecalendar.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
     classes(
         "*.R",
         "*.R$*",
