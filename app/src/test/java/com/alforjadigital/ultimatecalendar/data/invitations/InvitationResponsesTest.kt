@@ -97,7 +97,10 @@ class InvitationResponsesTest {
         runTest {
             val b = com.alforjadigital.ultimatecalendar.domain.model.CalendarInfo(
                 CalendarId(2),
-                com.alforjadigital.ultimatecalendar.domain.model.CalendarAccount("b@gmail.com", "LOCAL"),
+                com.alforjadigital.ultimatecalendar.domain.model.CalendarAccount(
+                    "b@gmail.com",
+                    "LOCAL"
+                ),
                 "b",
                 0,
                 com.alforjadigital.ultimatecalendar.domain.model.CalendarAccess.OWNER,

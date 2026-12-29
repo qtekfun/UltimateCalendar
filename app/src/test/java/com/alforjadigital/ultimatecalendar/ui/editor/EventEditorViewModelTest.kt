@@ -30,7 +30,9 @@ import com.alforjadigital.ultimatecalendar.domain.model.EventDraft
 import com.alforjadigital.ultimatecalendar.domain.model.EventId
 import com.alforjadigital.ultimatecalendar.domain.model.EventTime
 import com.alforjadigital.ultimatecalendar.domain.model.TimeRange
+import com.alforjadigital.ultimatecalendar.domain.recurrence.CustomRepeat
 import com.alforjadigital.ultimatecalendar.domain.recurrence.RecurrenceScope
+import com.alforjadigital.ultimatecalendar.domain.recurrence.RepeatEnd
 import com.alforjadigital.ultimatecalendar.domain.result.CalendarError
 import com.alforjadigital.ultimatecalendar.domain.result.CalendarResult
 import com.alforjadigital.ultimatecalendar.notify.SystemZone
@@ -476,8 +478,8 @@ class EventEditorViewModelTest {
             it.copy(
                 title = "Gym",
                 repeat = RepeatSetting.Custom(
-                    com.alforjadigital.ultimatecalendar.domain.recurrence.CustomRepeat(
-                        end = com.alforjadigital.ultimatecalendar.domain.recurrence.RepeatEnd.AFTER_COUNT,
+                    CustomRepeat(
+                        end = RepeatEnd.AFTER_COUNT,
                         count = 3
                     )
                 )

@@ -190,7 +190,9 @@ class CalendarOverridesBackupTest {
             SettingsBackup(settings).restore(oldFile, passphrase)
         )
         assertEquals(
-            AppSettings().copy(theme = com.alforjadigital.ultimatecalendar.data.settings.ThemeMode.DARK),
+            AppSettings().copy(
+                theme = com.alforjadigital.ultimatecalendar.data.settings.ThemeMode.DARK
+            ),
             settings.current()
         )
     }
