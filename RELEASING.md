@@ -53,4 +53,4 @@ Without the `UC_*` variables, `./gradlew assembleRelease` builds an unsigned APK
 
 ## F-Droid
 
-`fdroid/com.qtekfun.ultimatecalendar.yml` is the metadata to submit to [fdroiddata](https://gitlab.com/fdroid/fdroiddata) after 1.0.0 (PLAN T32). It has no comments because fdroiddata's tools remove them. Before submitting, fill in `commit` (full hash of the release commit); `AllowedAPKSigningKeys` already has the fingerprint of the release key.
+`fdroid/com.alforjadigital.ultimatecalendar.yml` is the metadata to submit to [fdroiddata](https://gitlab.com/fdroid/fdroiddata) after 1.0.0 (PLAN T32). It has no comments because fdroiddata's tools remove them. Before submitting, fill in `commit` (full hash of the release commit); `AllowedAPKSigningKeys` already has the fingerprint of the release key.

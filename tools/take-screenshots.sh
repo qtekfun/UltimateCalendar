@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 kind=${1:-phone}
 dest=${2:-fastlane/metadata/android}
 review=$([[ $# -ge 2 ]] && echo true || echo false)
-package=com.qtekfun.ultimatecalendar
+package=com.alforjadigital.ultimatecalendar
 case "$kind" in
   phone) method=phoneScreenshots ;;
   tablet) method=tenInchScreenshots ;;

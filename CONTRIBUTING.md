@@ -37,7 +37,7 @@ Thanks for helping! A few rules keep UltimateCalendar free, reliable and easy to
 - Coverage (Kover): at least 85% over `domain`, `data` and `sync`; **100%** on the invitation detector, reminder planning, missed-reminder recovery and recurrence splitting.
 - A test must be able to fail for a real reason: no empty or tautological tests.
 - Instrumented tests run nightly on an emulator in CI (`ui-tests.yml`); add the `ui-tests` label to a PR to run them there.
-- `connectedDebugAndroidTest` uninstalls the app when it ends, data included. To keep your own data on a phone, install both APKs (`installDebug installDebugAndroidTest`) and run `adb shell am instrument -w com.qtekfun.ultimatecalendar.test/com.qtekfun.ultimatecalendar.HiltTestRunner`.
+- `connectedDebugAndroidTest` uninstalls the app when it ends, data included. To keep your own data on a phone, install both APKs (`installDebug installDebugAndroidTest`) and run `adb shell am instrument -w com.alforjadigital.ultimatecalendar.test/com.alforjadigital.ultimatecalendar.HiltTestRunner`.
 
 ## Dependencies and versions
 

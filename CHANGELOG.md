@@ -11,6 +11,11 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+## [1.0.0-rc.19] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatecalendar`. Android sees a new app: it installs next to the old one and does not take its data.
+
 ## [1.0.0-rc.18] - 2026-12-27
 
 ### Security
