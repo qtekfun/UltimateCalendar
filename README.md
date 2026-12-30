@@ -5,8 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # UltimateCalendar
 
-[![CI](https://github.com/qtekfun/UltimateCalendar/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateCalendar/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/qtekfun/UltimateCalendar?include_prereleases)](https://github.com/qtekfun/UltimateCalendar/releases)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 <!-- F-Droid badge: add after the app is accepted into fdroiddata (PLAN T32). -->
 
@@ -29,7 +27,7 @@ A beautiful, free calendar for Android: the look of Google Calendar, the invitat
 
 <sub>All the images come from the `Screenshots` UI test, which draws invented calendars and events: nothing in them is real data. They are made by `tools/take-screenshots.sh` on an emulator.</sub>
 
-Part of the Ultimate family with [UltimateTasks](https://github.com/qtekfun/UltimateTasks) and [UltimateDeck](https://github.com/qtekfun/UltimateDeck).
+Part of the Ultimate family with [UltimateTasks](https://alforjadigital.com) and [UltimateDeck](https://alforjadigital.com).
 
 > Status: in development. See [SPEC.md](SPEC.md) and [PLAN.md](PLAN.md).
 

@@ -5,47 +5,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Releasing
 
-Releases are manual and tag-driven, the same way as UltimateDeck: nothing opens release PRs for you and no extra token is needed.
+Releases are manual and tag-driven: nothing opens release PRs for you.
 
 ## Versions
 
-- The version lives in one place: `appVersion` in `gradle.properties`, as SemVer (`1.2.3`), or `1.2.3-rc.N` for a release candidate.
-- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + N`, with `N = 99` for a final release. So `1.0.0-rc.1` is `1000001` and `1.0.0` is `1000099`: a final version always sorts after its release candidates, and nothing depends on dates or the machine (reproducible builds).
-- Before 1.0.0 the app is `0.x`.
+- The version lives in one place: `appVersion` in `gradle.properties`, as plain SemVer: `1.2.3`. There are no release candidates.
+- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + 99`. So `1.0.0` is `1000099`. The 99 keeps every version above the release candidates there were until December 2026.
 
 ## Signing (one time)
 
-Releases are signed with the project's own key, and the builds are reproducible: F-Droid builds the same source, checks that its APK matches the one published on GitHub and then ships ours, so users can update from either.
+Releases are signed with the project's own key, and the builds are reproducible: F-Droid builds the same source, checks that its APK matches the one published here and then ships ours. That way the app can be updated from F-Droid or from here interchangeably.
 
-1. Create the key and keep the file and passwords somewhere safe and **backed up** (if it is lost, users must uninstall to update):
+1. Create the key, and keep the file and passwords somewhere safe and **backed up**: if the key is lost, users would have to uninstall to update.
    ```sh
    keytool -genkeypair -v -keystore ultimatecalendar-release.jks -alias ultimatecalendar \
      -keyalg RSA -keysize 4096 -validity 10000
    ```
-2. Repository secrets (Settings → Secrets and variables → Actions):
+2. Add these secrets to the repository (Settings → Actions → Secrets). Only the job that signs sees them, and nothing of the project runs there:
    - `UC_KEYSTORE_BASE64`: `base64 -w0 ultimatecalendar-release.jks`
    - `UC_KEYSTORE_PASSWORD`, `UC_KEY_ALIAS` (`ultimatecalendar`), `UC_KEY_PASSWORD`
-3. For F-Droid, the certificate fingerprint (`AllowedAPKSigningKeys`):
+3. For F-Droid, give them the certificate fingerprint (`AllowedAPKSigningKeys` in its metadata):
    ```sh
    keytool -list -v -keystore ultimatecalendar-release.jks -alias ultimatecalendar | grep SHA256
    ```
 
-Without the `UC_*` variables, `./gradlew assembleRelease` builds an unsigned APK, which is what F-Droid does before comparing.
+`./gradlew assembleRelease` always builds an unsigned APK, which is what F-Droid does before comparing.
 
 ## Making a release
 
-1. Create the branch `release/X.Y.Z` from `master`.
-2. Move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`.
+1. Move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`.
+2. Write a short summary for the stores in `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `es-ES/changelogs/<versionCode>.txt` (at most 500 characters). `tools/check-store-texts.sh --release` checks them, and the Release workflow runs it.
 3. Set `appVersion=X.Y.Z` in `gradle.properties`.
-4. Add the store summaries for the new version code, written for users and at most 500 characters each: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `es-ES/changelogs/<versionCode>.txt`. CI's `store-texts` check requires them on `release/*` branches.
-5. Open the PR `chore: release X.Y.Z` and merge it (squash) once the checks pass.
-6. Tag the merge commit and push the tag (the author, or Claude when the author asks for it):
+4. Commit (`chore: release X.Y.Z`), merge to `master`, then tag and push the tag:
    ```sh
-   git switch master && git pull
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-7. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds the signed APK and publishes a GitHub Release with the notes of that version, the APK `UltimateCalendar-X.Y.Z.apk` and its SHA-256. Release candidates (`-rc.N`) are marked as pre-releases.
-8. F-Droid picks up final tags by itself (`UpdateCheckMode: Tags`, final versions only).
+5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing.
+6. F-Droid picks the new tag up by itself (`UpdateCheckMode: Tags`).
+7. The same workflow sends the version to internal testing in Google Play: see [docs/google-play.md](docs/google-play.md).
 
 ## Screenshots and store assets
 
