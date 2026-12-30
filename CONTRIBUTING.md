@@ -16,8 +16,8 @@ Thanks for helping! A few rules keep UltimateCalendar free, reliable and easy to
 
 ## Workflow
 
-1. One task or fix per branch (`feat/…`, `fix/…`), started from `master`. By convention changes only land through pull requests with green checks, squash-merged (GitHub does not enforce it: there is no branch ruleset).
-2. The **PR title** must be a [Conventional Commit](https://www.conventionalcommits.org) (`feat: …`, `fix: …`): it becomes the squash commit.
+1. One task or fix per branch (`feat/…`, `fix/…`), started from `master`. Changes only land through pull requests with green checks.
+2. The **PR title** and the commits are [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`).
 3. `./gradlew check` must pass before you push: unit tests, detekt, ktlint, Android Lint (warnings are errors), Kover, dependency verification and the forbidden-dependency check.
 4. `appVersion` and `CHANGELOG.md` change only in a release PR: see RELEASING.md.
 
@@ -36,9 +36,9 @@ Thanks for helping! A few rules keep UltimateCalendar free, reliable and easy to
 - **Provider harness:** `CalendarSourceContract` runs against `FakeCalendarSource` (unit tests) and against the real calendar provider on an emulator (instrumented tests, local test account). Any behaviour of a `CalendarSource` belongs in that contract. Fixtures with real (anonymised) Google and DAVx5 rows live in `app/src/test/resources/provider-fixtures/`.
 - Coverage (Kover): at least 85% over `domain`, `data` and `sync`; **100%** on the invitation detector, reminder planning, missed-reminder recovery and recurrence splitting.
 - A test must be able to fail for a real reason: no empty or tautological tests.
-- Instrumented tests run nightly on an emulator in CI (`ui-tests.yml`); add the `ui-tests` label to a PR to run them there.
+- Instrumented tests need a device or an emulator, which the CI does not have: `tools/run-ui-tests.sh` runs them. Do it before a release.
 - `connectedDebugAndroidTest` uninstalls the app when it ends, data included. To keep your own data on a phone, install both APKs (`installDebug installDebugAndroidTest`) and run `adb shell am instrument -w com.alforjadigital.ultimatecalendar.test/com.alforjadigital.ultimatecalendar.HiltTestRunner`.
 
 ## Dependencies and versions
 
-Dependabot keeps versions up to date; do not bump them by hand. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home.
+Renovate keeps versions up to date; do not bump them by hand. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home.
