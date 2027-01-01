@@ -91,6 +91,8 @@ android {
         // The key-flow UI tests wait on idling, not on timers: no animation may be running.
         animationsDisabled = true
         unitTests.all {
+            // Only so that Java does not warn about sharing classes with a test agent loaded.
+            it.jvmArgs("-Xshare:off")
             // The T25 micro-benchmarks carry the "benchmark" tag; -PskipBenchmarks leaves them out
             // should they ever flake on a loaded machine.
             if (project.hasProperty("skipBenchmarks")) {
