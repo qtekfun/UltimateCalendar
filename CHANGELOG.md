@@ -11,6 +11,9 @@ the notes of the tagged version.
 
 ## [Unreleased]
 
+### Added
+- A link to the source code, in Settings. The code is public again.
+
 ## [1.0.0] - 2026-12-30
 
 It gathers everything of the release candidates of 1.0.0.

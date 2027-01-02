@@ -203,4 +203,5 @@
     <string name="local_network_open_settings">Abrir Ajustes</string>
     <string name="local_network_not_now">Ahora no</string>
     <string name="launcher_name">Calendario</string>
+    <string name="source_code">Código fuente</string>
 </resources>
