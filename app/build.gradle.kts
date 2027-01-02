@@ -24,24 +24,19 @@ plugins {
 }
 
 /**
- * The app version lives in one place, `appVersion` in gradle.properties (SemVer, optionally
- * `-rc.N`). The version code is derived from it, so it never depends on dates or the machine:
- * MAJOR.MINOR.PATCH-rc.N -> (MAJOR*10000 + MINOR*100 + PATCH) * 100 + N, and 99 for a final
- * release, which therefore sorts after its release candidates.
+ * The app version lives in one place, `appVersion` in gradle.properties (SemVer). The version code
+ * is derived from it, so it never depends on dates or the machine:
+ * (MAJOR*10000 + MINOR*100 + PATCH) * 100 + 99. The 99 keeps it above the release candidates of old.
  */
 val appVersion = providers.gradleProperty("appVersion").get()
 
 fun versionCodeOf(version: String): Int {
-    val match = Regex("""(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?""").matchEntire(version)
-        ?: error("appVersion must be MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-rc.N: $version")
-    val (major, minor, patch, rc) = match.destructured
-    require(minor.toInt() < 100 && patch.toInt() < 100 && (rc.isEmpty() || rc.toInt() in 1..98))
-    val base = major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
-    return base * 100 + (rc.toIntOrNull() ?: 99)
+    val match = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(version)
+        ?: error("appVersion must be MAJOR.MINOR.PATCH: $version")
+    val (major, minor, patch) = match.destructured.toList().map { it.toInt() }
+    require(minor < 100 && patch < 100)
+    return (major * 10_000 + minor * 100 + patch) * 100 + 99
 }
-
-/** Release signing from the environment (CI secrets); without it the release APK is unsigned. */
-val releaseKeystore: String? = System.getenv("UC_KEYSTORE_FILE")
 
 android {
     namespace = "com.alforjadigital.ultimatecalendar"
@@ -61,17 +56,6 @@ android {
         testInstrumentationRunner = "com.alforjadigital.ultimatecalendar.HiltTestRunner"
     }
 
-    signingConfigs {
-        if (releaseKeystore != null) {
-            create("release") {
-                storeFile = file(releaseKeystore)
-                storePassword = System.getenv("UC_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("UC_KEY_ALIAS")
-                keyPassword = System.getenv("UC_KEY_PASSWORD")
-            }
-        }
-    }
-
     // Reproducible builds (F-Droid): no Google-encrypted dependency blob in the APK.
     dependenciesInfo {
         includeInApk = false
@@ -80,7 +64,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            // Never signed by Gradle: the release workflow signs in a job of its own.
             // The git commit is not part of the APK: a build from a source tarball must match.
             vcsInfo.include = false
             isMinifyEnabled = true
@@ -107,6 +91,8 @@ android {
         // The key-flow UI tests wait on idling, not on timers: no animation may be running.
         animationsDisabled = true
         unitTests.all {
+            // Only so that Java does not warn about sharing classes with a test agent loaded.
+            it.jvmArgs("-Xshare:off")
             // The T25 micro-benchmarks carry the "benchmark" tag; -PskipBenchmarks leaves them out
             // should they ever flake on a loaded machine.
             if (project.hasProperty("skipBenchmarks")) {

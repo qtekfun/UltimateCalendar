@@ -5,10 +5,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # UltimateCalendar
 
-[![CI](https://github.com/qtekfun/UltimateCalendar/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateCalendar/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/qtekfun/UltimateCalendar?include_prereleases)](https://github.com/qtekfun/UltimateCalendar/releases)
+[![CI](https://github.com/alforjadigital/UltimateCalendar/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateCalendar/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateCalendar?sort=semver)](https://github.com/alforjadigital/UltimateCalendar/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 <!-- F-Droid badge: add after the app is accepted into fdroiddata (PLAN T32). -->
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateCalendar/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateCalendar"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 A beautiful, free calendar for Android: the look of Google Calendar, the invitations inbox of Apple Calendar, and reminders that arrive even on phones that kill apps.
 
@@ -29,7 +34,7 @@ A beautiful, free calendar for Android: the look of Google Calendar, the invitat
 
 <sub>All the images come from the `Screenshots` UI test, which draws invented calendars and events: nothing in them is real data. They are made by `tools/take-screenshots.sh` on an emulator.</sub>
 
-Part of the Ultimate family with [UltimateTasks](https://github.com/qtekfun/UltimateTasks) and [UltimateDeck](https://github.com/qtekfun/UltimateDeck).
+Part of the Ultimate family with [UltimateTasks](https://github.com/alforjadigital/UltimateTasks) and [UltimateDeck](https://github.com/alforjadigital/UltimateDeck).
 
 > Status: in development. See [SPEC.md](SPEC.md) and [PLAN.md](PLAN.md).
 

@@ -21,10 +21,9 @@ max_chars() { # file limit
   (( n <= $2 )) || err "$1 has $n characters (max $2)"
 }
 
-version_code() { # SemVer[-rc.N] -> (MAJOR*10000+MINOR*100+PATCH)*100+N, N=99 for finals
-  [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-rc\.([0-9]+))?$ ]] || { echo "bad appVersion: $1" >&2; exit 1; }
-  local rc=${BASH_REMATCH[5]:-99}
-  echo $(( (BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]) * 100 + rc ))
+version_code() { # SemVer -> (MAJOR*10000+MINOR*100+PATCH)*100+99
+  [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "bad appVersion: $1" >&2; exit 1; }
+  echo $(( (BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]) * 100 + 99 ))
 }
 
 for l in "${locales[@]}"; do
