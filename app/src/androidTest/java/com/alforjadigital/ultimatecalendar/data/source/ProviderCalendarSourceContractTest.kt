@@ -38,7 +38,7 @@ import org.junit.runners.Parameterized
  * The contract suite against the real calendar provider. It creates its own LOCAL account with two
  * calendars (the only place `CALLER_IS_SYNCADAPTER` is used) and deletes them afterwards; it never
  * reads or writes any other calendar: instances are limited to the two test calendars. Run it with
- * `adb shell am instrument` (see CLAUDE.md), never `connectedDebugAndroidTest` on a personal phone.
+ * `adb shell am instrument`, never `connectedDebugAndroidTest` on a personal phone.
  */
 @RunWith(Parameterized::class)
 class ProviderCalendarSourceContractTest(private val scenario: Scenario) {

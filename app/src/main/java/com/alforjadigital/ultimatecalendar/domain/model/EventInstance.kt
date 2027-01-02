@@ -5,7 +5,7 @@ package com.alforjadigital.ultimatecalendar.domain.model
 
 /**
  * One occurrence of an event in a range, as the source's `Instances` returns it. The views draw
- * these; repetitions are never expanded by the app (CLAUDE.md). [selfStatus] is the user's own
+ * these; repetitions are never expanded by the app. [selfStatus] is the user's own
  * answer, or null when the user is not an attendee; [hasAttendees] tells whether the event lists
  * any attendee at all, so the invitation check can skip the events that cannot be invitations.
  */

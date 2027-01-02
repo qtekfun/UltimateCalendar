@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 
-/** The fake must pass the same contract as the real provider (CLAUDE.md, arnés del proveedor). */
+/** The fake must pass the same contract as the real provider. */
 class FakeCalendarSourceContractTest {
     private val account = CalendarAccount("tests@example.com", "LOCAL")
 

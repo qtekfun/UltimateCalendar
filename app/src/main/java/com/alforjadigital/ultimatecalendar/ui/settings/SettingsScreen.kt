@@ -19,10 +19,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -102,6 +105,7 @@ fun SettingsScreen(
                         openWizard
                     )
                 }
+                SourceLink(Modifier.align(Alignment.CenterHorizontally))
                 Text(
                     stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodySmall,
@@ -112,6 +116,19 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+private const val SOURCE_URL = "https://github.com/alforjadigital/UltimateCalendar"
+
+/** Where the code of the app is. */
+@Composable
+private fun SourceLink(modifier: Modifier = Modifier) {
+    val browser = LocalUriHandler.current
+    TextButton(
+        // A phone may have no browser: then there is nothing to open.
+        onClick = { runCatching { browser.openUri(SOURCE_URL) } },
+        modifier = modifier
+    ) { Text(stringResource(R.string.source_code)) }
 }
 
 @Composable
