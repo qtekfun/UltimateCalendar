@@ -13,6 +13,8 @@ the notes of the tagged version.
 
 ### Added
 - A link to the source code, in Settings. The code is public again.
+- Every release also carries the app bundle for Google Play (`.aab`), signed with the upload key. It cannot be
+  installed on a phone: use the APK.
 
 ## [1.0.0] - 2026-12-30
 

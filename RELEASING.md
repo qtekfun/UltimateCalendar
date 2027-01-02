@@ -40,7 +40,7 @@ Releases are signed with the project's own key, and the builds are reproducible:
    ```sh
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing.
+5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, the bundle for Google Play (`.aab`, signed with the upload key), the SHA-256 of both and the notes of that version. Run by hand, it is a dry run that publishes nothing.
 6. F-Droid picks the new tag up by itself (`UpdateCheckMode: Tags`).
 7. The same workflow sends the version to internal testing in Google Play: see [docs/google-play.md](docs/google-play.md).
 
